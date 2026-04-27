@@ -1,0 +1,88 @@
+import { getPayload } from 'payload';
+import config from '@payload-config';
+import { Nav } from '@/components/Nav';
+import { Footer } from '@/components/Footer';
+import { WFImage, WFLines } from '@/components/Wireframe';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'About' };
+
+export default async function AboutPage() {
+  const payload = await getPayload({ config });
+  const team = await payload.find({ collection: 'teamMembers', limit: 20, sort: 'order' });
+
+  const stats: { v: string; l: string }[] = [
+    { v: '80+', l: 'shipped projects' },
+    { v: String(team.totalDocs), l: 'team members' },
+    { v: '5 yrs', l: 'since 2021' },
+    { v: '24h', l: 'avg reply time' },
+  ];
+
+  return (
+    <>
+      <Nav active="about" />
+      <main>
+        {/* HEADER — eyebrow + plain handwritten headline + WFLines (no sticky note, no italic, no underline) */}
+        <header className="pt-12 pb-10">
+          <div className="shell">
+            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">[ ABOUT ]</div>
+            <h1
+              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em] max-w-[18ch]"
+              style={{ fontWeight: 700 }}
+            >
+              Engineers and designers who actually finish things.
+            </h1>
+            <div className="max-w-[600px] mt-5">
+              <WFLines count={3} />
+            </div>
+          </div>
+        </header>
+
+        {/* STATS — dashed top border, 4-col, handwritten numbers */}
+        <section style={{ borderTop: '1.5px dashed #6B6558' }}>
+          <div className="shell py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+            {stats.map((s, i) => (
+              <div key={i}>
+                <div
+                  className="font-hand leading-none"
+                  style={{ fontSize: 'clamp(36px, 4vw, 44px)', fontWeight: 700 }}
+                >
+                  {s.v}
+                </div>
+                <div className="font-mono-brand text-[11px] tracking-[0.04em] text-muted mt-3">
+                  {s.l}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* TEAM — left-aligned eyebrow, 4-col grid, WFImage portraits */}
+        <section className="pt-8 pb-14">
+          <div className="shell">
+            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted mb-4">
+              [ TEAM / {team.totalDocs} ]
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {team.docs.map((m: any) => (
+                <div key={m.id}>
+                  <WFImage height={150} caption="[ portrait ]" />
+                  <div
+                    className="font-hand mt-2 leading-tight"
+                    style={{ fontSize: 16, fontWeight: 700 }}
+                  >
+                    {m.name}
+                  </div>
+                  <div className="font-mono-brand text-[10.5px] tracking-[0.04em] text-muted mt-0.5">
+                    {m.role}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
