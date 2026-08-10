@@ -1,13 +1,23 @@
 import Link from 'next/link';
-import { getPayload } from 'payload';
-import config from '@payload-config';
+import { sanityFetch } from '@/sanity/client';
+import { headerQuery } from '@/sanity/queries';
 import { BrandMark } from './BrandMark';
 
+/** Used until someone fills in the Header singleton in the Studio. */
+const FALLBACK_LINKS = [
+  { number: '01', label: 'Services', href: '/services' },
+  { number: '02', label: 'Work', href: '/work' },
+  { number: '03', label: 'Process', href: '/process' },
+  { number: '04', label: 'About', href: '/about' },
+  { number: '05', label: 'Blog', href: '/blog' },
+  { number: '06', label: 'Pricing', href: '/pricing' },
+  { number: '07', label: 'Careers', href: '/careers' },
+];
+
 export async function Nav({ active }: { active?: string }) {
-  const payload = await getPayload({ config });
-  const header = await payload.findGlobal({ slug: 'header', depth: 0 });
-  const links = (header as any)?.links || [];
-  const cta = (header as any)?.cta || { label: 'Contact', href: '/contact' };
+  const header = await sanityFetch<any>({ query: headerQuery });
+  const links = header?.links?.length ? header.links : FALLBACK_LINKS;
+  const cta = header?.cta?.label ? header.cta : { label: 'Contact', href: '/contact' };
 
   return (
     <nav

@@ -26,7 +26,7 @@ export function ServicesGridBlock(props: any) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {(services || []).map((s: any, i: number) => (
             <a
-              key={s.id}
+              key={s._id}
               href={`/services#${s.slug}`}
               className="group p-5 min-h-[170px] flex flex-col no-underline text-ink transition-colors"
               style={{ border: '1.5px dashed #6B6558', borderRadius: 3 }}

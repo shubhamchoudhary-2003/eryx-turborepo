@@ -1,17 +1,18 @@
 import Link from 'next/link';
-import { getPayload } from 'payload';
-import config from '@payload-config';
+import { sanityFetch } from '@/sanity/client';
+import { footerQuery, siteSettingsQuery } from '@/sanity/queries';
 import { BrandMark } from './BrandMark';
 
 export async function Footer() {
-  const payload = await getPayload({ config });
-  const footer = await payload.findGlobal({ slug: 'footer', depth: 0 });
-  const settings = await payload.findGlobal({ slug: 'siteSettings', depth: 0 });
-  const columns = (footer as any)?.columns || [];
+  const [footer, settings] = await Promise.all([
+    sanityFetch<any>({ query: footerQuery }),
+    sanityFetch<any>({ query: siteSettingsQuery }),
+  ]);
+  const columns = footer?.columns || [];
   const copyright =
-    (footer as any)?.copyright ||
+    footer?.copyright ||
     `© ${new Date().getFullYear()} Eryx Innovations Lab · All rights reserved`;
-  const email = (settings as any)?.contactEmail || 'shubham@eryxinnovationslab.com';
+  const email = settings?.contactEmail || 'shubham@eryxinnovationslab.com';
 
   return (
     <footer className="bg-ink text-paper pt-28 pb-10">

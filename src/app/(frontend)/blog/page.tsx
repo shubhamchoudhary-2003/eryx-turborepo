@@ -1,12 +1,17 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import Link from 'next/link';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFImage, WFLines } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { categoriesQuery, postsQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Blog' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'Blog',
+  description: 'Field notes from the studio — engineering, design and process writing from the Eryx team.',
+  path: '/blog',
+});
 
 export default async function BlogIndex({
   searchParams,
@@ -14,18 +19,14 @@ export default async function BlogIndex({
   searchParams: Promise<{ tag?: string; cat?: string }>;
 }) {
   const sp = await searchParams;
-  const payload = await getPayload({ config });
-  const where: any = {};
-  if (sp.cat) where['categories.slug'] = { equals: sp.cat };
-  if (sp.tag) where['tags.slug'] = { equals: sp.tag };
-  const r = await payload.find({
-    collection: 'posts',
-    limit: 50,
-    sort: '-publishedAt',
-    where,
-    depth: 1,
-  });
-  const cats = await payload.find({ collection: 'categories', limit: 50 });
+  const [posts, cats] = await Promise.all([
+    sanityFetch<any[]>({
+      query: postsQuery,
+      params: { cat: sp.cat ?? '', tag: sp.tag ?? '' },
+    }),
+    sanityFetch<any[]>({ query: categoriesQuery }),
+  ]);
+
   return (
     <>
       <Nav active="blog" />
@@ -33,7 +34,7 @@ export default async function BlogIndex({
         <header className="pt-12 pb-8" style={{ borderBottom: '1.5px dashed #6B6558' }}>
           <div className="shell">
             <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
-              [ FIELD NOTES / {r.totalDocs} POSTS ]
+              [ FIELD NOTES / {posts.length} POSTS ]
             </div>
             <h1
               className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em]"
@@ -55,11 +56,11 @@ export default async function BlogIndex({
           >
             ALL
           </Link>
-          {cats.docs.map((c: any) => {
+          {cats.map((c: any) => {
             const active = sp.cat === c.slug;
             return (
               <Link
-                key={c.id}
+                key={c._id}
                 href={`/blog?cat=${c.slug}`}
                 className={`font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 rounded-full no-underline ${
                   active ? 'bg-ink text-paper' : 'text-ink hover:border-ink'
@@ -73,9 +74,9 @@ export default async function BlogIndex({
         </div>
 
         <div className="shell py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {r.docs.map((p: any) => (
+          {posts.map((p: any) => (
             <Link
-              key={p.id}
+              key={p._id}
               href={`/blog/${p.slug}`}
               className="no-underline text-inherit group"
             >
@@ -89,7 +90,6 @@ export default async function BlogIndex({
                         month: 'short',
                       })
                       .toUpperCase()}
-                    {p.readingTime ? ` · ${p.readingTime} MIN` : ''}
                   </div>
                 )}
                 <h3 className="font-display text-[20px] leading-[1.2] mt-1.5 m-0 tracking-[-0.01em] group-hover:text-accent transition-colors">
@@ -105,7 +105,7 @@ export default async function BlogIndex({
               </article>
             </Link>
           ))}
-          {r.docs.length === 0 && (
+          {posts.length === 0 && (
             <div className="text-muted col-span-full">No posts yet.</div>
           )}
         </div>

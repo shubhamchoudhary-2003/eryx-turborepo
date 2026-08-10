@@ -2,58 +2,64 @@
 
 import { useState } from 'react';
 
-export function ContactForm({ form }: { form: any }) {
+type Field = {
+  type: 'text' | 'email' | 'textarea' | 'select';
+  name: string;
+  label: string;
+  required?: boolean;
+  options?: { value: string; label: string }[];
+};
+
+/**
+ * Replaces Payload's form-builder-driven form. The fields are fixed here and
+ * submissions are POSTed to /api/contact, which writes a `submission` document
+ * to Sanity.
+ */
+const FIELDS: Field[] = [
+  { type: 'text', name: 'name', label: 'Name', required: true },
+  { type: 'email', name: 'email', label: 'Email', required: true },
+  { type: 'text', name: 'company', label: 'Company' },
+  {
+    type: 'select',
+    name: 'projectType',
+    label: 'Project type',
+    options: [
+      { value: 'e-comm', label: 'E-comm' },
+      { value: 'web-app', label: 'Web app' },
+      { value: 'ai', label: 'AI' },
+      { value: 'other', label: 'Other' },
+    ],
+  },
+  {
+    type: 'select',
+    name: 'budget',
+    label: 'Budget',
+    options: [
+      { value: '<25k', label: 'Under $25k' },
+      { value: '25-75k', label: '$25k–$75k' },
+      { value: '75k+', label: '$75k+' },
+    ],
+  },
+  { type: 'textarea', name: 'message', label: 'Tell us about your project', required: true },
+];
+
+export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const fields = form?.fields || [
-    { blockType: 'text', name: 'name', label: 'Name', required: true },
-    { blockType: 'email', name: 'email', label: 'Email', required: true },
-    { blockType: 'text', name: 'company', label: 'Company' },
-    {
-      blockType: 'select',
-      name: 'projectType',
-      label: 'Project type',
-      options: [
-        { value: 'e-comm', label: 'E-comm' },
-        { value: 'web-app', label: 'Web app' },
-        { value: 'ai', label: 'AI' },
-        { value: 'other', label: 'Other' },
-      ],
-    },
-    {
-      blockType: 'select',
-      name: 'budget',
-      label: 'Budget',
-      options: [
-        { value: '<25k', label: 'Under $25k' },
-        { value: '25-75k', label: '$25k–$75k' },
-        { value: '75k+', label: '$75k+' },
-      ],
-    },
-    {
-      blockType: 'textarea',
-      name: 'message',
-      label: 'Tell us about your project',
-      required: true,
-    },
-  ];
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setStatus('sending');
-    const fd = new FormData(e.currentTarget);
-    const submissionData = Array.from(fd.entries()).map(([field, value]) => ({
-      field,
-      value: String(value),
-    }));
+    const payload = Object.fromEntries(new FormData(form).entries());
     try {
-      const res = await fetch('/api/form-submissions', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ form: form?.id, submissionData }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error('failed');
       setStatus('sent');
-      (e.target as HTMLFormElement).reset();
+      form.reset();
     } catch {
       setStatus('error');
     }
@@ -80,13 +86,13 @@ export function ContactForm({ form }: { form: any }) {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
-      {fields.map((f: any) => (
+      {FIELDS.map((f) => (
         <label key={f.name} className="grid gap-2">
           <span className="font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted">
             ↳ {f.label}
             {f.required && <span className="text-accent ml-1">*</span>}
           </span>
-          {f.blockType === 'textarea' ? (
+          {f.type === 'textarea' ? (
             <textarea
               name={f.name}
               required={f.required}
@@ -94,10 +100,10 @@ export function ContactForm({ form }: { form: any }) {
               className={inputBase}
               style={dashed}
             />
-          ) : f.blockType === 'select' ? (
+          ) : f.type === 'select' ? (
             <select name={f.name} required={f.required} className={inputBase} style={dashed}>
               <option value="">Select…</option>
-              {(f.options || []).map((o: any) => (
+              {(f.options || []).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
@@ -105,7 +111,7 @@ export function ContactForm({ form }: { form: any }) {
             </select>
           ) : (
             <input
-              type={f.blockType === 'email' ? 'email' : 'text'}
+              type={f.type === 'email' ? 'email' : 'text'}
               name={f.name}
               required={f.required}
               className={inputBase}
@@ -123,7 +129,7 @@ export function ContactForm({ form }: { form: any }) {
       </button>
       {status === 'error' && (
         <p className="text-accent text-sm">
-          Something went wrong. Email us at hello@eryxinnovationslab.com instead.
+          Something went wrong. Email us at {fallbackEmail || 'hello@eryxinnovationslab.com'} instead.
         </p>
       )}
     </form>

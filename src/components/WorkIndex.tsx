@@ -40,7 +40,7 @@ export function WorkIndex({ items }: { items: any[] }) {
       <div className="shell pb-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((cs, i) => (
           <Link
-            key={cs.id}
+            key={cs._id}
             href={`/work/${cs.slug}`}
             className="block no-underline text-inherit group"
           >

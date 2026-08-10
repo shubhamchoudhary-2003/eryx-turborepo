@@ -1,47 +1,77 @@
-# Eryx Innovations Lab — Next.js + Payload CMS
+# Eryx Innovations Lab — Next.js + Sanity
 
-A production-ready Next.js 15 (app router) + Payload CMS 3 monorepo for **eryxinnovationslab.com**, ported from the HTML prototype.
+A Next.js 15 (app router) site for **eryxinnovationslab.com**, with an embedded Sanity Studio at `/studio`.
 
 ## Stack
 
 - **Next 15** (app router, RSC) + **React 19**
-- **Payload 3** (Postgres, Lexical rich text)
+- **Sanity 4** — content lake + Studio embedded at `/studio`
+- **Portable Text** for rich text (`@portabletext/react`)
 - **Tailwind v4** with brand tokens as CSS variables
-- **Lenis** smooth scroll + **Framer Motion** for transitions
-- **Plugins:** SEO, Form Builder, Nested Docs
-- **i18n:** EN + HI via Payload localization
-- **Block-based pages** — Hero / ServicesGrid / WorkGrid / Testimonial / Pricing / CTA / RichText / Media / BlogList
+- **Lenis** smooth scroll
+- **Block-based pages** — Hero / ServicesGrid / WorkGrid / ProcessSteps / Stack / TrustedBy / Testimonial / PricingTable / CTA / RichText / Media / BlogList
 
 ## Quick start
 
 ```bash
-cd eryx-app
-cp .env.example .env       # fill in DATABASE_URI + PAYLOAD_SECRET
-pnpm install
-pnpm dev                   # frontend on :3000, admin on :3000/admin
-pnpm seed                  # sample content + admin user
+cp .env.example .env.local   # fill in SANITY_API_WRITE_TOKEN
+yarn install
+yarn dev                     # site on :3000, Studio on :3000/studio
 ```
 
-Default admin: `shubham@eryxinnovationslab.com` / `changeme123` — change immediately.
+Sanity project `n274ftfu`, dataset `production`. Studio access is governed by your
+Sanity account — invite editors at <https://sanity.io/manage>.
+
+**The dataset starts empty.** `/` renders whichever `page` document has the slug
+`home`; until one exists and is published, the site root shows a panel pointing
+at the Studio. Create content there first.
+
+## Environment
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | client + server | `n274ftfu` |
+| `NEXT_PUBLIC_SANITY_DATASET` | client + server | `production` |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | client + server | GROQ API date, defaults to `2024-10-01` |
+| `SANITY_API_WRITE_TOKEN` | **server only** | Lets `/api/contact` create `submission` documents |
+| `NEXT_PUBLIC_SERVER_URL` | client + server | Absolute URLs in sitemap, feed, OG |
 
 ## Routes
 
 | Path | Source | Notes |
 |---|---|---|
-| `/` | `app/(frontend)/page.tsx` | Renders Page slug=home via BlockRenderer |
-| `/services` | `services/page.tsx` | Lists `services` collection |
+| `/` | `app/(frontend)/page.tsx` | Renders `page` with slug `home` via BlockRenderer |
+| `/services` | `services/page.tsx` | Lists `service` documents, ordered by `number` |
 | `/work` | `work/page.tsx` | Grid of case studies |
 | `/work/[slug]` | `work/[slug]/page.tsx` | Individual case study |
-| `/process` | `process/page.tsx` | Static 5-step timeline |
-| `/about` | `about/page.tsx` | Story + team grid |
-| `/pricing` | `pricing/page.tsx` | Plans + FAQ |
+| `/process` | `process/page.tsx` | Static 4-step timeline |
+| `/about` | `about/page.tsx` | Stats + team grid |
+| `/pricing` | `pricing/page.tsx` | `pricingPlan` documents |
 | `/blog` | `blog/page.tsx` | Filterable by `?cat=` / `?tag=` |
-| `/blog/[slug]` | `blog/[slug]/page.tsx` | Lexical-rendered post |
-| `/contact` | `contact/page.tsx` | Form Builder–backed intake |
+| `/blog/[slug]` | `blog/[slug]/page.tsx` | Portable Text post |
+| `/contact` | `contact/page.tsx` | Posts to `/api/contact` |
 | `/[...slug]` | `[...slug]/page.tsx` | Catch-all for editor-created pages |
-| `/sitemap.xml` `/robots.txt` `/feed.xml` | API routes | Auto-generated |
-| `/api/og` | API route | Dynamic OG images |
-| `/admin` | `(payload)` group | Payload admin |
+| `/sitemap.xml` `/robots.txt` `/feed.xml` | route handlers | Auto-generated |
+| `/api/og` | route handler | Dynamic OG images |
+| `/api/contact` | route handler | Writes a `submission` document |
+| `/studio` | `(studio)` group | Embedded Sanity Studio |
+
+## Content model
+
+Documents live in `src/sanity/schema/documents/`, page blocks in
+`src/sanity/schema/objects/blocks.ts`, and the three former globals
+(`siteSettings`, `header`, `footer`) in `src/sanity/schema/singletons/`.
+Singletons are pinned under **Settings** in `src/sanity/structure.ts`.
+
+All GROQ lives in `src/sanity/queries.ts`. Two projection conventions keep the
+React components simple: slugs are flattened with `"slug": slug.current`, and
+references are dereferenced inline so block components stay synchronous.
+
+## Caching
+
+Pages read the **published** perspective and revalidate every 60 seconds
+(`REVALIDATE` in `src/sanity/env.ts`). Drafts stay in the Studio and never reach
+the site. For instant publishes, add a `/api/revalidate` webhook.
 
 ## Keyboard shortcuts (global)
 
@@ -51,38 +81,32 @@ Default admin: `shubham@eryxinnovationslab.com` / `changeme123` — change immed
 
 ```
 eryx-app/
+├── sanity.config.ts       ← Studio config, basePath /studio
+├── sanity.cli.ts
 ├── src/
 │   ├── app/
-│   │   ├── (frontend)/   ← public site (Tailwind-only)
-│   │   └── (payload)/    ← admin + REST + GraphQL
-│   ├── collections/      ← Users, Media, Pages, Services, CaseStudies, Posts, Categories, Tags, Testimonials, PricingPlans, TeamMembers
-│   ├── globals/          ← SiteSettings, Header, Footer
-│   ├── blocks/           ← Payload block definitions
-│   ├── components/       ← Nav, Footer, BrandMark, Keybinds, BlockRenderer + per-block React
-│   ├── access/           ← role-based access helpers
-│   ├── seed/             ← `pnpm seed`
-│   └── payload.config.ts
+│   │   ├── (frontend)/    ← public site (Tailwind)
+│   │   └── (studio)/      ← embedded Studio, own root layout, no Tailwind
+│   ├── sanity/
+│   │   ├── schema/        ← documents, singletons, block + shared objects
+│   │   ├── queries.ts     ← all GROQ
+│   │   ├── client.ts      ← read client + sanityFetch
+│   │   ├── writeClient.ts ← server-only, token-backed
+│   │   ├── image.ts       ← urlFor helper
+│   │   ├── portableText.tsx
+│   │   └── structure.ts   ← Studio desk structure
+│   └── components/        ← Nav, Footer, BrandMark, Keybinds, BlockRenderer + per-block React
 └── package.json
 ```
 
-## Roles
-
-- **admin** — full access, manages users
-- **editor** — creates/updates content, no user management
-- **author** — creates posts; can only edit their own
-
 ## Deployment
 
-Vercel (frontend) + Neon Postgres + Vercel Blob for media.
-
-1. Push to GitHub, import into Vercel.
-2. Env: `DATABASE_URI`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`.
-3. Add Neon Postgres.
-4. Swap `Media` upload to `@payloadcms/storage-vercel-blob` — disk uploads do not persist on Vercel.
+Vercel. Set the four env vars above in the project settings — `SANITY_API_WRITE_TOKEN`
+must be server-only (do not prefix it with `NEXT_PUBLIC_`). Media is served from
+`cdn.sanity.io`, so there is nothing to persist on the host.
 
 ## Next steps
 
-- Wire Form Builder afterChange hook to send submissions via Resend.
-- `pnpm payload generate:types` for `payload-types.ts`.
-- Localize content per-locale via admin (`?locale=hi`).
+- `yarn typegen` to generate types from the schema and replace the `any` props.
+- `/api/revalidate` webhook so publishing updates the site immediately.
 - Bring the Tweaks panel over as a `<ThemeProvider>` driven by `siteSettings.theme`.

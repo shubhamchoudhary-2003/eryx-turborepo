@@ -1,16 +1,19 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFImage, WFLines, WFNote } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { servicesQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Services' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'Services',
+  description: 'E-commerce, web applications, AI systems, admin & CMS, plugins and design systems.',
+  path: '/services',
+});
 
 export default async function ServicesPage() {
-  const payload = await getPayload({ config });
-  const r = await payload.find({ collection: 'services', limit: 50, sort: 'number' });
-  const services = r.docs as any[];
+  const services = await sanityFetch<any[]>({ query: servicesQuery });
   return (
     <>
       <Nav active="services" />
@@ -46,7 +49,7 @@ export default async function ServicesPage() {
             return (
               <article
                 id={s.slug}
-                key={s.id}
+                key={s._id}
                 className={`grid grid-cols-1 md:grid-cols-[120px_1fr_240px_220px] gap-8 py-10 items-start ${
                   i === 0 ? '' : 'border-t border-dashed border-[#6B6558]/60'
                 }`}

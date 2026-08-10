@@ -1,8 +1,13 @@
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFLines } from '@/components/Wireframe';
+import { buildMetadata } from '@/sanity/seo';
 
-export const metadata = { title: 'Careers' };
+export const metadata = buildMetadata({
+  title: 'Careers',
+  description: 'Build with us. Open roles at Eryx Innovations Lab.',
+  path: '/careers',
+});
 
 const ROLES: { number: string; title: string; type: string; location: string; summary: string }[] = [
   // No open roles right now — show empty state.

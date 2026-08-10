@@ -1,24 +1,19 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { ContactForm } from '@/components/ContactForm';
+import { sanityFetch } from '@/sanity/client';
+import { siteSettingsQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Contact' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'Contact',
+  description: 'Tell us what you are building. We reply within one business day.',
+  path: '/contact',
+});
 
 export default async function ContactPage() {
-  const payload = await getPayload({ config });
-  let form: any = null;
-  try {
-    const r = await payload.find({
-      collection: 'forms' as any,
-      where: { title: { equals: 'Project intake' } } as any,
-      limit: 1,
-    });
-    form = r.docs[0];
-  } catch {}
-  const settings: any = await payload.findGlobal({ slug: 'siteSettings' });
+  const settings = await sanityFetch<any>({ query: siteSettingsQuery });
   const email = settings?.contactEmail || 'shubham@eryxinnovationslab.com';
 
   return (
@@ -48,20 +43,27 @@ export default async function ContactPage() {
               + SOCIAL
             </div>
             <div className="flex gap-3 font-mono-brand text-[11px]">
-              <a href="https://github.com" className="no-underline text-ink hover:text-accent">
-                [ GITHUB ]
-              </a>
-              <a href="https://linkedin.com" className="no-underline text-ink hover:text-accent">
-                [ LINKEDIN ]
-              </a>
-              <a href="https://twitter.com" className="no-underline text-ink hover:text-accent">
-                [ TWITTER ]
-              </a>
+              {(settings?.socials?.length
+                ? settings.socials
+                : [
+                    { label: 'GitHub', url: 'https://github.com' },
+                    { label: 'LinkedIn', url: 'https://linkedin.com' },
+                    { label: 'Twitter', url: 'https://twitter.com' },
+                  ]
+              ).map((s: any, i: number) => (
+                <a
+                  key={i}
+                  href={s.url}
+                  className="no-underline text-ink hover:text-accent"
+                >
+                  [ {(s.label || '').toUpperCase()} ]
+                </a>
+              ))}
             </div>
           </aside>
 
           {/* RIGHT — dashed-bordered form */}
-          <ContactForm form={form} />
+          <ContactForm fallbackEmail={email} />
         </div>
       </main>
       <Footer />

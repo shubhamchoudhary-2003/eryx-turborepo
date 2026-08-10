@@ -1,14 +1,16 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
+import { sanityFetch } from '@/sanity/client';
+import { postsForFeedQuery } from '@/sanity/queries';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+export const revalidate = 3600;
+
 export async function GET() {
-  const payload = await getPayload({ config });
   const base = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000';
-  const { docs } = await payload.find({ collection: 'posts', limit: 50, sort: '-publishedAt' });
-  const items = docs
+  const posts = await sanityFetch<any[]>({ query: postsForFeedQuery, revalidate });
+
+  const items = (posts || [])
     .map(
       (p: any) => `<item>
   <title>${esc(p.title || '')}</title>
@@ -19,6 +21,7 @@ export async function GET() {
 </item>`,
     )
     .join('\n');
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>

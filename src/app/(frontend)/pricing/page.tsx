@@ -1,16 +1,20 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { PricingTableBlock } from '@/components/blocks/PricingTable';
 import { WFLines } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { pricingPlansQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Pricing' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'Pricing',
+  description: 'Three ways to work with us — a focused sprint, a full build, or an embedded senior team.',
+  path: '/pricing',
+});
 
 export default async function PricingPage() {
-  const payload = await getPayload({ config });
-  const r = await payload.find({ collection: 'pricingPlans', limit: 20, sort: 'order' });
+  const plans = await sanityFetch<any[]>({ query: pricingPlansQuery });
   return (
     <>
       <Nav active="pricing" />
@@ -30,7 +34,7 @@ export default async function PricingPage() {
           </div>
         </header>
 
-        <PricingTableBlock eyebrowNum="06" eyebrowLabel="Pricing" plans={r.docs} />
+        <PricingTableBlock eyebrowNum="06" eyebrowLabel="Pricing" plans={plans} />
       </main>
       <Footer />
     </>

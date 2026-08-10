@@ -70,7 +70,7 @@ export function WorkGridBlock(props: any) {
           <div className="grid grid-rows-2 gap-3">
             {rest.map((cs: any, i: number) => (
               <a
-                key={cs.id}
+                key={cs._id}
                 href={`/work/${cs.slug}`}
                 className="p-4 flex gap-4 text-paper no-underline min-h-[200px]"
                 style={{ border: '1.5px dashed rgba(244,241,234,0.4)', borderRadius: 3 }}

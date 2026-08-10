@@ -1,8 +1,13 @@
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFLines } from '@/components/Wireframe';
+import { buildMetadata } from '@/sanity/seo';
 
-export const metadata = { title: 'Process' };
+export const metadata = buildMetadata({
+  title: 'Process',
+  description: 'From kickoff to live: discovery, shaping, build, then ship and iterate.',
+  path: '/process',
+});
 
 const STEPS = [
   { n: '01', t: 'Discovery', d: '1 week. Audit, scope workshop, technical spec, fixed estimate.' },

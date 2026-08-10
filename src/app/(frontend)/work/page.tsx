@@ -1,17 +1,20 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WorkIndex } from '@/components/WorkIndex';
 import { WFNote } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { caseStudiesQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Work' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'Work',
+  description: 'Selected case studies: headless commerce, B2B platforms and product work we have shipped.',
+  path: '/work',
+});
 
 export default async function WorkIndexPage() {
-  const payload = await getPayload({ config });
-  const r = await payload.find({ collection: 'caseStudies', limit: 50, sort: '-year' });
-  const items = r.docs as any[];
+  const items = await sanityFetch<any[]>({ query: caseStudiesQuery });
   return (
     <>
       <Nav active="work" />

@@ -2,19 +2,67 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { Keybinds } from '@/components/Keybinds';
+import { sanityFetch } from '@/sanity/client';
+import { siteSettingsQuery } from '@/sanity/queries';
+import {
+  DEFAULT_DESCRIPTION,
+  JsonLd,
+  SITE_NAME,
+  SITE_URL,
+  TWITTER_HANDLE,
+  ogImageUrl,
+  organizationJsonLd,
+} from '@/sanity/seo';
 
 export const metadata: Metadata = {
-  title: { default: 'Eryx Innovations Lab', template: '%s — Eryx Innovations Lab' },
-  description:
-    'A small studio of engineers and designers building commerce and software that ships.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s — ${SITE_NAME}` },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'digital agency',
+    'headless commerce',
+    'Medusa',
+    'Next.js',
+    'Sanity',
+    'design systems',
+    'Faridabad',
+  ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: { canonical: SITE_URL, types: { 'application/rss+xml': `${SITE_URL}/feed.xml` } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    locale: 'en_US',
+    images: [{ url: ogImageUrl(SITE_NAME, DEFAULT_DESCRIPTION), width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+    title: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    images: [ogImageUrl(SITE_NAME, DEFAULT_DESCRIPTION)],
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await sanityFetch<any>({ query: siteSettingsQuery });
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -24,6 +72,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;700&display=swap"
           rel="stylesheet"
         />
+        <JsonLd data={organizationJsonLd(settings)} />
       </head>
       <body>
         <SmoothScroll />

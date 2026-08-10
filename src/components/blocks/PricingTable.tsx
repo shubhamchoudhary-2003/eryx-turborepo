@@ -17,7 +17,7 @@ export function PricingTableBlock(props: any) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {plans.map((p: any, i: number) => (
             <div
-              key={p.id || i}
+              key={p._id || i}
               className={`p-6 flex flex-col min-h-[300px] border ${
                 p.featured ? 'bg-ink text-paper border-ink' : 'border-ink/25 text-ink'
               }`}

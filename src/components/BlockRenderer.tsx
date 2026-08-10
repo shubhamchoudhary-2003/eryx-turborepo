@@ -11,11 +11,12 @@ import { ProcessStepsBlock } from './blocks/ProcessSteps';
 import { StackBlock } from './blocks/Stack';
 import { TrustedByBlock } from './blocks/TrustedBy';
 
+/** Keys are Sanity `_type` values — see `src/sanity/schema/objects/blocks.ts`. */
 const REGISTRY: Record<string, React.FC<any>> = {
   hero: HeroBlock,
   servicesGrid: ServicesGridBlock,
   workGrid: WorkGridBlock,
-  testimonial: TestimonialBlock,
+  testimonialBlock: TestimonialBlock,
   pricingTable: PricingTableBlock,
   cta: CTABlock,
   richText: RichTextBlock,
@@ -27,12 +28,13 @@ const REGISTRY: Record<string, React.FC<any>> = {
 };
 
 export function BlockRenderer({ blocks }: { blocks: any[] }) {
+  if (!blocks?.length) return null;
   return (
     <>
       {blocks.map((b, i) => {
-        const Comp = REGISTRY[b.blockType];
+        const Comp = REGISTRY[b?._type];
         if (!Comp) return null;
-        return <Comp key={b.id || i} {...b} />;
+        return <Comp key={b._key || i} {...b} />;
       })}
     </>
   );

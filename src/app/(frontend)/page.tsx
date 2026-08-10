@@ -1,29 +1,58 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
-import { notFound } from 'next/navigation';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { BlockRenderer } from '@/components/BlockRenderer';
+import { sanityFetch } from '@/sanity/client';
+import { pageBySlugQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
+
+export async function generateMetadata() {
+  const page = await sanityFetch<any>({ query: pageBySlugQuery, params: { slug: 'home' } });
+  return buildMetadata({ title: page?.title, description: page?.excerpt, seo: page?.seo, path: '/' });
+}
 
 export default async function HomePage() {
-  const payload = await getPayload({ config });
-  const result = await payload.find({
-    collection: 'pages',
-    where: { slug: { equals: 'home' } },
-    limit: 1,
-    depth: 3,
-  });
-  const page = result.docs[0];
-  if (!page) return notFound();
+  const page = await sanityFetch<any>({ query: pageBySlugQuery, params: { slug: 'home' } });
+
   return (
     <>
       <Nav active="home" />
-      <main>
-        <BlockRenderer blocks={(page as any).layout || []} />
-      </main>
+      <main>{page ? <BlockRenderer blocks={page.layout || []} /> : <NoHomePage />}</main>
       <Footer />
     </>
+  );
+}
+
+/**
+ * The dataset starts empty. Rather than 404 on the site root, point whoever is
+ * setting this up at the Studio.
+ */
+function NoHomePage() {
+  return (
+    <section className="py-32">
+      <div className="shell max-w-[720px]">
+        <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+          [ NO CONTENT YET ]
+        </div>
+        <h1
+          className="font-hand m-0 mt-3 text-[clamp(40px,6vw,72px)] leading-[1.05] tracking-[-0.01em]"
+          style={{ fontWeight: 700 }}
+        >
+          Nothing published here yet.
+        </h1>
+        <p className="mt-6 text-[16px] leading-[1.65] text-muted">
+          This page renders whichever <strong>Page</strong> document has the slug{' '}
+          <code className="font-mono-brand text-[13px]">home</code>. Create one in the Studio, add a
+          few blocks, and publish it.
+        </p>
+        <a
+          href="/studio"
+          className="mt-9 inline-block bg-ink text-paper px-6 py-4 font-mono-brand text-[11px] uppercase tracking-[0.08em] no-underline hover:bg-accent transition-colors"
+        >
+          Open the Studio →
+        </a>
+      </div>
+    </section>
   );
 }

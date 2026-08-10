@@ -1,23 +1,29 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFImage, WFLines, WFNote } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { caseStudyBySlugQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const cs = await sanityFetch<any>({ query: caseStudyBySlugQuery, params: { slug } });
+  return buildMetadata({
+    title: cs?.title || 'Case study',
+    description: cs?.summary,
+    seo: cs?.seo,
+    path: `/work/${slug}`,
+    type: 'article',
+  });
+}
 
 export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const payload = await getPayload({ config });
-  const r = await payload.find({
-    collection: 'caseStudies',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-  });
-  const cs: any = r.docs[0];
+  const cs = await sanityFetch<any>({ query: caseStudyBySlugQuery, params: { slug } });
   if (!cs) return notFound();
 
   const stack = (cs.tags || []).map((t: any) => t.label).join(', ');

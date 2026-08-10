@@ -1,19 +1,23 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFImage, WFLines } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { teamMembersQuery } from '@/sanity/queries';
+import { buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
-export const metadata = { title: 'About' };
+export const revalidate = 60;
+export const metadata = buildMetadata({
+  title: 'About',
+  description: 'A small studio of engineers and designers in Faridabad who actually finish things.',
+  path: '/about',
+});
 
 export default async function AboutPage() {
-  const payload = await getPayload({ config });
-  const team = await payload.find({ collection: 'teamMembers', limit: 20, sort: 'order' });
+  const team = await sanityFetch<any[]>({ query: teamMembersQuery });
 
   const stats: { v: string; l: string }[] = [
     { v: '80+', l: 'shipped projects' },
-    { v: String(team.totalDocs), l: 'team members' },
+    { v: String(team.length), l: 'team members' },
     { v: '5 yrs', l: 'since 2021' },
     { v: '24h', l: 'avg reply time' },
   ];
@@ -61,11 +65,11 @@ export default async function AboutPage() {
         <section className="pt-8 pb-14">
           <div className="shell">
             <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted mb-4">
-              [ TEAM / {team.totalDocs} ]
+              [ TEAM / {team.length} ]
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {team.docs.map((m: any) => (
-                <div key={m.id}>
+              {team.map((m: any) => (
+                <div key={m._id}>
                   <WFImage height={150} caption="[ portrait ]" />
                   <div
                     className="font-hand mt-2 leading-tight"

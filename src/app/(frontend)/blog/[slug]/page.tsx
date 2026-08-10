@@ -1,35 +1,39 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { RichText } from '@payloadcms/richtext-lexical/react';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFImage } from '@/components/Wireframe';
+import { sanityFetch } from '@/sanity/client';
+import { PortableText, readingTime } from '@/sanity/portableText';
+import { postBySlugQuery } from '@/sanity/queries';
+import { JsonLd, articleJsonLd, buildMetadata } from '@/sanity/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const payload = await getPayload({ config });
-  const r = await payload.find({ collection: 'posts', where: { slug: { equals: slug } }, limit: 1 });
-  const post: any = r.docs[0];
-  return { title: post?.title || 'Post', description: post?.excerpt };
+  const post = await sanityFetch<any>({ query: postBySlugQuery, params: { slug } });
+  return buildMetadata({
+    title: post?.title || 'Post',
+    description: post?.excerpt,
+    seo: post?.seo,
+    path: `/blog/${slug}`,
+    type: 'article',
+    publishedTime: post?.publishedAt,
+    authors: (post?.authors || []).map((a: any) => a.name).filter(Boolean),
+  });
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const payload = await getPayload({ config });
-  const r = await payload.find({
-    collection: 'posts',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-  });
-  const post: any = r.docs[0];
+  const post = await sanityFetch<any>({ query: postBySlugQuery, params: { slug } });
   if (!post) return notFound();
+
+  const minutes = readingTime(post.body);
+
   return (
     <>
+      <JsonLd data={articleJsonLd(post)} />
       <Nav active="blog" />
       <main className="relative">
         <div className="shell pt-8 pb-2 flex justify-between items-center font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted border-b border-dashed border-[#6B6558]/60">
@@ -39,6 +43,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               ` · ${new Date(post.publishedAt)
                 .toLocaleDateString('en-US', { year: 'numeric', month: 'short' })
                 .toUpperCase()}`}
+            {` · ${minutes} MIN`}
           </span>
           <Link href="/blog" className="text-muted no-underline hover:text-ink">
             ← BACK TO FIELD NOTES
@@ -60,11 +65,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <div className="mt-6 flex flex-wrap gap-2 font-mono-brand text-[11px]">
                 {post.categories.map((c: any) => (
                   <Link
-                    key={c.id || c}
-                    href={`/blog?cat=${c.slug || c}`}
+                    key={c._id}
+                    href={`/blog?cat=${c.slug}`}
                     className="no-underline text-ink hover:text-accent"
                   >
-                    [ {(c.title || c).toUpperCase()} ]
+                    [ {(c.title || '').toUpperCase()} ]
                   </Link>
                 ))}
               </div>
@@ -78,8 +83,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
         <article className="py-16">
           <div className="shell max-w-[720px]">
-            <div className="prose-content text-[17px] leading-[1.7]">
-              {post.body && <RichText data={post.body} />}
+            <div className="text-[17px] leading-[1.7]">
+              <PortableText value={post.body} />
             </div>
           </div>
         </article>

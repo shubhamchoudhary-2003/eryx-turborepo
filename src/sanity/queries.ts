@@ -1,0 +1,239 @@
+import { groq } from 'next-sanity';
+
+/**
+ * GROQ replacements for Payload's `payload.find({ depth: 3 })`.
+ *
+ * Two projection conventions keep the existing components working unchanged:
+ *   - `"slug": slug.current` — components treat `slug` as a plain string.
+ *   - references are dereferenced inline, the way `depth` used to.
+ */
+
+const imageFields = groq`asset, alt, caption, hotspot, crop`;
+
+const seoFields = groq`seo { metaTitle, metaDescription, metaImage { ${imageFields} } }`;
+
+/** Card-level projection for a case study, used by workGrid and /work. */
+const caseStudyCard = groq`
+  _id,
+  title,
+  "slug": slug.current,
+  client,
+  year,
+  category,
+  tagline,
+  summary,
+  accentColor,
+  metrics[]{ label, value },
+  cover { ${imageFields} }
+`;
+
+const postCard = groq`
+  _id,
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
+  cover { ${imageFields} },
+  categories[]->{ _id, title, "slug": slug.current }
+`;
+
+const serviceCard = groq`
+  _id,
+  number,
+  title,
+  "slug": slug.current,
+  tagline,
+  description
+`;
+
+const pricingPlanFields = groq`
+  _id,
+  title,
+  subtitle,
+  price,
+  priceNote,
+  features[]{ label },
+  cta,
+  featured,
+  order
+`;
+
+/**
+ * Page layout. Every block that referenced another collection in Payload is
+ * dereferenced here, so block components stay synchronous.
+ *
+ * `blogList` in "latest" mode pulls up to 12 posts; the component slices to the
+ * block's own `limit`. GROQ slices must be constant, hence the fixed 12.
+ */
+const layoutProjection = groq`
+  layout[]{
+    ...,
+    _type == "servicesGrid" => {
+      services[]->{ ${serviceCard} }
+    },
+    _type == "workGrid" => {
+      caseStudies[]->{ ${caseStudyCard} }
+    },
+    _type == "testimonialBlock" => {
+      testimonial->{ _id, quote, authorName, authorRole, company }
+    },
+    _type == "pricingTable" => {
+      plans[]->{ ${pricingPlanFields} }
+    },
+    _type == "blogList" => {
+      posts[]->{ ${postCard} },
+      "latest": *[_type == "post" && defined(slug.current) && defined(publishedAt)]
+        | order(publishedAt desc)[0...12]{ ${postCard} }
+    },
+    _type == "mediaBlock" => {
+      media { ${imageFields} }
+    }
+  }
+`;
+
+export const pageBySlugQuery = groq`
+  *[_type == "page" && slug.current == $slug][0]{
+    _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    ${seoFields},
+    ${layoutProjection}
+  }
+`;
+
+export const pageSlugsQuery = groq`
+  *[_type == "page" && defined(slug.current) && slug.current != "home"]{
+    "slug": slug.current
+  }
+`;
+
+// ---------- Singletons -------------------------------------------------------
+
+export const headerQuery = groq`
+  *[_type == "header"][0]{
+    links[]{ number, label, href },
+    cta
+  }
+`;
+
+export const footerQuery = groq`
+  *[_type == "footer"][0]{
+    tagline,
+    columns[]{ title, links[]{ label, href } },
+    copyright
+  }
+`;
+
+export const siteSettingsQuery = groq`
+  *[_type == "siteSettings"][0]{
+    siteName,
+    tagline,
+    contactEmail,
+    location,
+    bookingNote,
+    socials[]{ label, "url": href },
+    theme
+  }
+`;
+
+// ---------- Blog -------------------------------------------------------------
+
+/**
+ * `$cat` / `$tag` are slugs, or `""` for "no filter" — which is what Payload's
+ * conditionally-built `where` object did.
+ */
+export const postsQuery = groq`
+  *[
+    _type == "post"
+    && defined(slug.current)
+    && ($cat == "" || $cat in categories[]->slug.current)
+    && ($tag == "" || $tag in tags[]->slug.current)
+  ] | order(publishedAt desc)[0...50]{
+    ${postCard}
+  }
+`;
+
+export const postsCountQuery = groq`count(*[_type == "post" && defined(slug.current)])`;
+
+export const categoriesQuery = groq`
+  *[_type == "category" && defined(slug.current)] | order(title asc)[0...50]{
+    _id, title, "slug": slug.current
+  }
+`;
+
+export const postBySlugQuery = groq`
+  *[_type == "post" && slug.current == $slug][0]{
+    _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    publishedAt,
+    body[]{ ..., _type == "imageWithAlt" => { ${imageFields} } },
+    cover { ${imageFields} },
+    ${seoFields},
+    authors[]->{ _id, name, bio, avatar { ${imageFields} } },
+    categories[]->{ _id, title, "slug": slug.current },
+    tags[]->{ _id, title, "slug": slug.current }
+  }
+`;
+
+export const postsForFeedQuery = groq`
+  *[_type == "post" && defined(slug.current)] | order(publishedAt desc)[0...50]{
+    title, "slug": slug.current, excerpt, publishedAt
+  }
+`;
+
+// ---------- Work -------------------------------------------------------------
+
+export const caseStudiesQuery = groq`
+  *[_type == "caseStudy" && defined(slug.current)] | order(year desc, title asc)[0...50]{
+    ${caseStudyCard}
+  }
+`;
+
+export const caseStudyBySlugQuery = groq`
+  *[_type == "caseStudy" && slug.current == $slug][0]{
+    ${caseStudyCard},
+    url,
+    scope,
+    timeline,
+    brief,
+    tags[]{ label },
+    ${seoFields},
+    body[]{
+      ...,
+      _type == "mediaBlock" => { media { ${imageFields} } }
+    }
+  }
+`;
+
+// ---------- Lists ------------------------------------------------------------
+
+export const servicesQuery = groq`
+  *[_type == "service" && defined(slug.current)] | order(number asc)[0...50]{
+    ${serviceCard},
+    capabilities[]{ label },
+    deliverables[]{ label },
+    pattern,
+    icon { ${imageFields} }
+  }
+`;
+
+export const pricingPlansQuery = groq`
+  *[_type == "pricingPlan"] | order(order asc)[0...20]{ ${pricingPlanFields} }
+`;
+
+export const teamMembersQuery = groq`
+  *[_type == "teamMember"] | order(order asc)[0...50]{
+    _id, name, role, bio, avatar { ${imageFields} }, links[]{ label, href }
+  }
+`;
+
+// ---------- Sitemap ----------------------------------------------------------
+
+export const sitemapQuery = groq`{
+  "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current },
+  "posts": *[_type == "post" && defined(slug.current)]{ "slug": slug.current },
+  "caseStudies": *[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }
+}`;
