@@ -1,0 +1,14 @@
+# `vercel --prod` uploads the working directory, not a git archive. Without
+# this, local dotenv files — including .env.local and its write token — are
+# shipped as part of the deployment source. Environment values belong in the
+# project's Environment Variables, never in the upload.
+.env
+.env.*
+!.env.example
+
+.next
+node_modules
+.git
+.yarn
+*.log
+.DS_Store
