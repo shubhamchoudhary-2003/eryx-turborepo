@@ -18,15 +18,12 @@ export default async function ServicesPage() {
     <>
       <Nav active="services" />
       <main className="relative">
-        <header className="pt-12 pb-10" style={{ borderBottom: '1.5px dashed #6B6558' }}>
+        <header className="pt-12 pb-10" >
           <div className="shell relative">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+            <div className="t-eyebrow">
               [ SERVICES ]
             </div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em] max-w-[18ch]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
               Six things we do exceptionally well.
             </h1>
             <div className="max-w-[600px] mt-5">
@@ -51,10 +48,10 @@ export default async function ServicesPage() {
                 id={s.slug}
                 key={s._id}
                 className={`grid grid-cols-1 md:grid-cols-[120px_1fr_240px_220px] gap-8 py-10 items-start ${
-                  i === 0 ? '' : 'border-t border-dashed border-[#6B6558]/60'
+                  i === 0 ? '' : 'border-t border-dashed border-[var(--color-rule)]/60'
                 }`}
               >
-                <div className="font-mono-brand text-[11px] tracking-[0.08em] text-muted uppercase">
+                <div className="t-meta">
                   SERVICE_{s.number}
                 </div>
 

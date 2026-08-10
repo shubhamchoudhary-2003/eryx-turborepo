@@ -23,13 +23,10 @@ export default async function ContactPage() {
         <div className="shell py-12 grid grid-cols-1 md:grid-cols-2 gap-16">
           {/* LEFT — eyebrow, headline, contact lines, social */}
           <aside>
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+            <div className="t-eyebrow">
               [ CONTACT ]
             </div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(40px,5.5vw,68px)] leading-[1.05] tracking-[-0.01em]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 mt-3 ">
               Tell us what<br />you&apos;re building.
             </h1>
             <div className="font-mono-brand text-[11px] tracking-[0.04em] text-muted mt-6 leading-[1.9]">

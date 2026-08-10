@@ -1,6 +1,7 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
 import { blockObjects } from './objects/blocks';
+import { richTextObjects } from './objects/richText';
 import { sharedObjects } from './objects/shared';
 
 import { author } from './documents/author';
@@ -32,6 +33,7 @@ export const documentTypes = [
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   ...sharedObjects,
+  ...richTextObjects,
   ...blockObjects,
   ...documentTypes,
   ...singletons,

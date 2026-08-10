@@ -7596,6 +7596,7 @@ __metadata:
   dependencies:
     "@portabletext/react": "npm:^7.0.1"
     "@sanity/client": "npm:^7.11.2"
+    "@sanity/icons": "npm:^5.2.1"
     "@sanity/image-url": "npm:^2.1.1"
     "@sanity/vision": "npm:^4.22.0"
     "@tailwindcss/postcss": "npm:^4.0.0"

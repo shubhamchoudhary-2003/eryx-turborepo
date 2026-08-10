@@ -65,6 +65,18 @@ const pricingPlanFields = groq`
  * `blogList` in "latest" mode pulls up to 12 posts; the component slices to the
  * block's own `limit`. GROQ slices must be constant, hence the fixed 12.
  */
+/** Portable Text, with every embedded reference and asset resolved. */
+const portableText = groq`
+  ...,
+  _type == "imageWithAlt" => { ${imageFields} },
+  markDefs[]{
+    ...,
+    _type == "internalLink" => {
+      "reference": reference->{ _type, "slug": slug.current }
+    }
+  }
+`;
+
 const layoutProjection = groq`
   layout[]{
     ...,
@@ -87,6 +99,28 @@ const layoutProjection = groq`
     },
     _type == "mediaBlock" => {
       media { ${imageFields} }
+    },
+    _type == "richText" => {
+      content[]{ ${portableText} }
+    },
+    _type == "imageText" => {
+      image { ${imageFields} },
+      body[]{ ${portableText} },
+      ctas[]{ label, href }
+    },
+    _type == "cards" => {
+      items[]{ ..., icon { ${imageFields} }, link { label, href } }
+    },
+    _type == "faq" => {
+      items[]{ _key, question, answer[]{ ${portableText} } }
+    },
+    _type == "teamGrid" => {
+      "members": select(
+        count(members) > 0 => members[]->{ _id, name, role, bio, avatar { ${imageFields} } },
+        *[_type == "teamMember"] | order(order asc)[0...12]{
+          _id, name, role, bio, avatar { ${imageFields} }
+        }
+      )
     }
   }
 `;
@@ -169,7 +203,7 @@ export const postBySlugQuery = groq`
     "slug": slug.current,
     excerpt,
     publishedAt,
-    body[]{ ..., _type == "imageWithAlt" => { ${imageFields} } },
+    body[]{ ${portableText} },
     cover { ${imageFields} },
     ${seoFields},
     authors[]->{ _id, name, bio, avatar { ${imageFields} } },
@@ -203,7 +237,8 @@ export const caseStudyBySlugQuery = groq`
     ${seoFields},
     body[]{
       ...,
-      _type == "mediaBlock" => { media { ${imageFields} } }
+      _type == "mediaBlock" => { media { ${imageFields} } },
+      _type == "richText" => { content[]{ ${portableText} } }
     }
   }
 `;

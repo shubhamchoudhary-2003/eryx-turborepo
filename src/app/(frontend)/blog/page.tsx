@@ -31,15 +31,12 @@ export default async function BlogIndex({
     <>
       <Nav active="blog" />
       <main className="relative">
-        <header className="pt-12 pb-8" style={{ borderBottom: '1.5px dashed #6B6558' }}>
+        <header className="pt-12 pb-8" >
           <div className="shell">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+            <div className="t-eyebrow">
               [ FIELD NOTES / {posts.length} POSTS ]
             </div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 mt-3 ">
               Notes from the studio.
             </h1>
           </div>
@@ -52,7 +49,7 @@ export default async function BlogIndex({
             className={`font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 rounded-full no-underline ${
               !sp.cat ? 'bg-ink text-paper' : 'text-ink hover:border-ink'
             }`}
-            style={!sp.cat ? undefined : { border: '1.5px dashed #6B6558' }}
+            style={!sp.cat ? undefined : { border: '1.5px dashed var(--color-rule)' }}
           >
             ALL
           </Link>
@@ -65,7 +62,7 @@ export default async function BlogIndex({
                 className={`font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 rounded-full no-underline ${
                   active ? 'bg-ink text-paper' : 'text-ink hover:border-ink'
                 }`}
-                style={active ? undefined : { border: '1.5px dashed #6B6558' }}
+                style={active ? undefined : { border: '1.5px dashed var(--color-rule)' }}
               >
                 {c.title}
               </Link>
@@ -81,9 +78,9 @@ export default async function BlogIndex({
               className="no-underline text-inherit group"
             >
               <article>
-                <WFImage height={180} caption="[ cover ]" />
+                <WFImage height={200} caption="[ cover ]" image={p.cover} />
                 {p.publishedAt && (
-                  <div className="font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted mt-3">
+                  <div className="t-meta mt-3">
                     {new Date(p.publishedAt)
                       .toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -92,11 +89,11 @@ export default async function BlogIndex({
                       .toUpperCase()}
                   </div>
                 )}
-                <h3 className="font-display text-[20px] leading-[1.2] mt-1.5 m-0 tracking-[-0.01em] group-hover:text-accent transition-colors">
+                <h3 className="t-h3 mt-2 m-0 group-hover:text-accent transition-colors">
                   {p.title}
                 </h3>
                 {p.excerpt ? (
-                  <p className="mt-2 text-[13px] text-ink/75">{p.excerpt}</p>
+                  <p className="t-small mt-2 text-muted">{p.excerpt}</p>
                 ) : (
                   <div className="mt-2">
                     <WFLines count={2} opacity={0.35} />

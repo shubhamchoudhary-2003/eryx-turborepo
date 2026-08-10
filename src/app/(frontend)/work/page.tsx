@@ -21,13 +21,10 @@ export default async function WorkIndexPage() {
       <main className="relative">
         <header className="pt-12 pb-6">
           <div className="shell relative">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+            <div className="t-eyebrow">
               [ WORK / {items.length} PROJECTS ]
             </div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 mt-3 ">
               Selected work.
             </h1>
             <div className="hidden lg:block absolute top-2 right-4 z-10 pointer-events-none">

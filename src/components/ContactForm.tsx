@@ -68,8 +68,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   if (status === 'sent') {
     return (
       <div
-        className="p-10"
-        style={{ border: '1.5px dashed #6B6558', borderRadius: 3 }}
+        className="p-10 rule"
       >
         <div className="font-display text-[36px] leading-tight mb-3">Got it.</div>
         <p className="text-muted">We will reply within a business day. Check your inbox.</p>
@@ -80,7 +79,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   const inputBase =
     'w-full bg-transparent px-3 py-3 font-mono-brand text-[12px] focus:outline-none focus:border-ink';
   const dashed: React.CSSProperties = {
-    border: '1.5px dashed #6B6558',
+    border: '1.5px dashed var(--color-rule)',
     borderRadius: 3,
   };
 

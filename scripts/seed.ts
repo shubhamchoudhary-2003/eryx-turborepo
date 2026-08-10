@@ -21,7 +21,7 @@ const token = process.env.SANITY_API_WRITE_TOKEN;
 if (!projectId || !dataset) {
   throw new Error('Missing NEXT_PUBLIC_SANITY_PROJECT_ID / NEXT_PUBLIC_SANITY_DATASET.');
 }
-if (!token) {
+if (!token && !process.argv.includes('--print')) {
   throw new Error('Missing SANITY_API_WRITE_TOKEN — needed to write documents.');
 }
 
@@ -34,6 +34,17 @@ const client = createClient({
 });
 
 const FRESH = process.argv.includes('--fresh');
+/**
+ * Emit the mutation payload to stdout instead of writing. Useful for
+ * inspecting a seed before it lands, and as an escape hatch in environments
+ * where Node cannot resolve the API host but curl can:
+ *
+ *   yarn seed --print > seed.json
+ *   curl -X POST -H "Authorization: Bearer $TOKEN" \
+ *        -H 'Content-Type: application/json' -d @seed.json \
+ *        "https://<project>.api.sanity.io/v2024-10-01/data/mutate/production"
+ */
+const PRINT = process.argv.includes('--print');
 
 // ---------- Portable Text helpers (replacing the Lexical builders) ----------
 
@@ -61,6 +72,29 @@ function body(parts: Array<{ style?: string; text: string; listItem?: 'bullet' }
 }
 
 const p = (text: string) => ({ text });
+
+/** Standalone rich-text blocks that live alongside paragraphs. */
+const callout = (tone: string, title: string, text: string, key: string) => ({
+  _type: 'callout',
+  _key: key,
+  tone,
+  title,
+  body: body([p(text)]),
+});
+const codeBlock = (key: string, language: string, filename: string, code: string) => ({
+  _type: 'codeBlock',
+  _key: key,
+  language,
+  filename,
+  code,
+});
+const pullQuote = (key: string, quote: string, attribution?: string) => ({
+  _type: 'pullQuote',
+  _key: key,
+  quote,
+  ...(attribution ? { attribution } : {}),
+});
+const divider = (key: string, style = 'asterisk') => ({ _type: 'divider', _key: key, style });
 const h = (level: number, text: string) => ({ style: `h${level}`, text });
 const ul = (items: string[]) => items.map((text) => ({ text, listItem: 'bullet' as const }));
 
@@ -404,6 +438,32 @@ const POSTS = [
     categories: ['category-engineering'],
     tags: ['tag-hydrogen', 'tag-performance'],
     authors: ['author-rahul-mehta'],
+    extraBlocks: [
+      callout(
+        'warning',
+        'Check this before you deploy',
+        'All three of these only surface under production traffic. A local dev run will not catch any of them.',
+        'hyd-callout',
+      ),
+      codeBlock(
+        'hyd-code',
+        'typescript',
+        'app/root.tsx',
+        `// Trim the cart cookie before it reaches the edge.\nexport function trimCart(cart: Cart): Cart {\n  return {\n    ...cart,\n    lines: cart.lines.map(({ attributes, ...line }) => line),\n  }\n}`,
+      ),
+      pullQuote(
+        'hyd-quote',
+        'Without a canonical sitemap, Google indexes your fallback shell.',
+        'Rahul Mehta',
+      ),
+      divider('hyd-div'),
+      callout(
+        'sticky',
+        'Rule of thumb',
+        'If it only breaks in prod, put it in CI.',
+        'hyd-sticky',
+      ),
+    ],
     bodyParts: [
       p('Hydrogen is fast — until you ship to prod and discover the three gotchas every team hits.'),
       h(2, '1. Cookie size on edge'),
@@ -574,7 +634,9 @@ function buildDocs() {
       slug: slug(post.slug),
       excerpt: post.excerpt,
       publishedAt: post.publishedAt,
-      body: body(post.bodyParts),
+      body: post.extraBlocks
+        ? [...body(post.bodyParts), ...post.extraBlocks]
+        : body(post.bodyParts),
       authors: post.authors.map((id, i) => ({ ...ref(id), _key: `${post._id}-a-${i}` })),
       categories: post.categories.map((id, i) => ({ ...ref(id), _key: `${post._id}-c-${i}` })),
       tags: post.tags.map((id, i) => ({ ...ref(id), _key: `${post._id}-t-${i}` })),
@@ -734,6 +796,7 @@ function buildDocs() {
       {
         _type: 'workGrid',
         _key: 'home-work',
+        anchor: { _type: 'slug', current: 'work' },
         eyebrowNum: '02',
         eyebrowLabel: 'Selected Work',
         heading: 'Recent shipped',
@@ -755,6 +818,68 @@ function buildDocs() {
           ],
           'step-',
         ),
+      },
+      {
+        _type: 'stats',
+        _key: 'home-stats',
+        eyebrowNum: '',
+        eyebrowLabel: 'By the numbers',
+        heading: 'Five years, counting.',
+        background: 'ink',
+        spacing: 'normal',
+        items: keyed(
+          'metric',
+          [
+            { value: '80+', label: 'Projects shipped' },
+            { value: '5 yrs', label: 'Since 2021' },
+            { value: '24h', label: 'Average reply time' },
+            { value: '92%', label: 'Clients who return' },
+          ],
+          'home-stat-',
+        ),
+      },
+      {
+        _type: 'faq',
+        _key: 'home-faq',
+        eyebrowNum: '',
+        eyebrowLabel: 'FAQ',
+        heading: 'The questions we always get.',
+        background: 'paperAlt',
+        spacing: 'normal',
+        items: [
+          {
+            _type: 'faqItem',
+            _key: 'faq-0',
+            question: 'How quickly can you start?',
+            answer: body([
+              p('Usually within two weeks. Discovery can often start sooner — it is one week of scoping and does not need the full team.'),
+            ]),
+          },
+          {
+            _type: 'faqItem',
+            _key: 'faq-1',
+            question: 'Who owns the code?',
+            answer: body([
+              p('You do, from the first commit. We work in your repository, on your infrastructure, with your accounts.'),
+            ]),
+          },
+          {
+            _type: 'faqItem',
+            _key: 'faq-2',
+            question: 'Do you work with existing teams?',
+            answer: body([
+              p('Often. The Embed engagement exists for exactly that — a senior squad in your standups, your tools, your roadmap.'),
+            ]),
+          },
+          {
+            _type: 'faqItem',
+            _key: 'faq-3',
+            question: 'What happens after launch?',
+            answer: body([
+              p('Thirty days of on-call is bundled into every build. After that it is a retainer or a clean handover, your call.'),
+            ]),
+          },
+        ],
       },
       {
         _type: 'stack',
@@ -788,6 +913,7 @@ function buildDocs() {
       {
         _type: 'pricingTable',
         _key: 'home-pricing',
+        anchor: { _type: 'slug', current: 'pricing' },
         eyebrowNum: '06',
         eyebrowLabel: 'Pricing',
         heading: 'Engagement models',
@@ -810,6 +936,110 @@ function buildDocs() {
         subtitle: "Tell us what you're building. We reply within 24h.",
         primaryLabel: 'Start a project',
         primaryHref: '/contact',
+      },
+    ],
+  });
+
+  docs.push({
+    _id: 'page-studio',
+    _type: 'page',
+    title: 'Studio',
+    slug: slug('studio-notes'),
+    excerpt: 'How the studio works, who is in it, and what we care about.',
+    seo: {
+      _type: 'seo',
+      metaTitle: 'Inside the studio',
+      metaDescription:
+        'How Eryx works day to day — the team, the principles, and the way we run an engagement.',
+    },
+    layout: [
+      {
+        _type: 'hero',
+        _key: 'studio-hero',
+        eyebrowTags: labels(['STUDIO', 'FARIDABAD'], 'studio-tag-'),
+        title: 'A small team that',
+        titleEm: 'finishes things.',
+        subtitle:
+          'Five people, one room, and a strong preference for shipping over discussing shipping.',
+        background: 'paper',
+        spacing: 'normal',
+      },
+      {
+        _type: 'imageText',
+        _key: 'studio-imagetext',
+        eyebrowNum: '',
+        eyebrowLabel: 'How we work',
+        heading: 'Weekly demos, always.',
+        imageSide: 'end',
+        background: 'paper',
+        spacing: 'normal',
+        body: body([
+          p('Every Friday you see working software, not a status document. If a week produced nothing demonstrable, that is the conversation we have — not one we defer.'),
+          p('It keeps scope honest. It also means a project can be stopped at any week boundary with something usable in your hands.'),
+        ]),
+        ctas: keyed('link', [{ label: 'See the process', href: '/process' }], 'studio-cta-'),
+      },
+      {
+        _type: 'cards',
+        _key: 'studio-cards',
+        eyebrowNum: '',
+        eyebrowLabel: 'Principles',
+        heading: 'Four things we hold to.',
+        columns: 4,
+        background: 'paperAlt',
+        spacing: 'normal',
+        items: [
+          {
+            _type: 'card',
+            _key: 'principle-0',
+            label: '01',
+            title: 'Cut scope early',
+            body: 'The week-one conversation nobody enjoys is the one that gets you live on time.',
+          },
+          {
+            _type: 'card',
+            _key: 'principle-1',
+            label: '02',
+            title: 'Your repo, day one',
+            body: 'No handover cliff. The code lives with you from the first commit.',
+          },
+          {
+            _type: 'card',
+            _key: 'principle-2',
+            label: '03',
+            title: 'Small batches',
+            body: 'Reversible changes, shipped often, beat a big bang every fortnight.',
+          },
+          {
+            _type: 'card',
+            _key: 'principle-3',
+            label: '04',
+            title: 'Measure after launch',
+            body: 'Thirty days of on-call is bundled, because launch is the midpoint.',
+          },
+        ],
+      },
+      {
+        _type: 'teamGrid',
+        _key: 'studio-team',
+        eyebrowNum: '',
+        eyebrowLabel: 'Team',
+        heading: 'Who you actually work with.',
+        background: 'paper',
+        spacing: 'normal',
+      },
+      {
+        _type: 'cta',
+        _key: 'studio-cta-block',
+        title: 'Want to',
+        titleEm: 'work together?',
+        subtitle: 'Tell us what you are building. We reply within 24h.',
+        primaryLabel: 'Start a project',
+        primaryHref: '/contact',
+        secondaryLabel: 'See our work',
+        secondaryHref: '/work',
+        background: 'paper',
+        spacing: 'normal',
       },
     ],
   });
@@ -894,6 +1124,14 @@ const SEEDED_TYPES = [
 ];
 
 async function run() {
+  if (PRINT) {
+    const docs = buildDocs();
+    process.stdout.write(
+      JSON.stringify({ mutations: docs.map((doc) => ({ createOrReplace: doc })) }),
+    );
+    return;
+  }
+
   console.log(`— Seeding Sanity (${projectId}/${dataset}) ${FRESH ? '[FRESH]' : '[upsert]'} —`);
 
   if (FRESH) {

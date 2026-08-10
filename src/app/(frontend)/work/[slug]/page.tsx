@@ -40,7 +40,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <Nav active="work" />
       <main className="relative">
         {/* Top eyebrow strip with back link */}
-        <div className="shell pt-8 pb-2 flex justify-between items-center font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted border-b border-dashed border-[#6B6558]/60">
+        <div className="shell pt-8 pb-2 flex justify-between items-center t-meta border-b border-dashed border-[var(--color-rule)]/60">
           <span>CASE_01 · {cs.category || 'CASE STUDY'}</span>
           <Link href="/work" className="text-muted no-underline hover:text-ink">
             ← BACK TO WORK
@@ -50,10 +50,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         {/* Hero headline */}
         <header className="pt-8 pb-8">
           <div className="shell relative">
-            <h1
-              className="font-hand m-0 text-[clamp(44px,6vw,80px)] leading-[1.05] tracking-[-0.01em] max-w-[22ch]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 max-w-[22ch]">
               {cs.client || cs.title}
               {cs.summary ? <> {cs.summary}</> : null}
             </h1>
@@ -69,14 +66,14 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </header>
 
         {/* 5-col meta strip with dashed borders top + bottom */}
-        <section className="border-t border-b border-dashed border-[#6B6558]/60">
+        <section className="border-t border-b border-dashed border-[var(--color-rule)]/60">
           <div
             className="shell py-6 grid gap-8"
             style={{ gridTemplateColumns: `repeat(${metaCells.length}, minmax(0, 1fr))` }}
           >
             {metaCells.map((c, i) => (
               <div key={i}>
-                <div className="font-mono-brand text-[10px] tracking-[0.08em] uppercase text-muted">
+                <div className="t-meta">
                   {c.label}
                 </div>
                 <div className="mt-1.5 text-[15px] font-medium">{c.value}</div>
@@ -87,12 +84,12 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
         {/* Full-bleed hero shot — WFImage */}
         <section className="shell py-10">
-          <WFImage height={340} caption="[ HERO PRODUCT SCREENSHOT — full bleed ]" />
+          <WFImage height={440} caption="[ hero shot ]" image={cs.cover} priority />
         </section>
 
         {/* Brief — 2-col label / body. If no brief, show dotted lines (WFLines) like the wireframe. */}
         <section className="shell py-12 grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-12">
-          <div className="font-mono-brand text-[10px] tracking-[0.08em] uppercase text-muted">
+          <div className="t-meta">
             [ THE BRIEF ]
           </div>
           {cs.brief ? (

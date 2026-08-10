@@ -23,11 +23,8 @@ export default function ProcessPage() {
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">[ PROCESS ]</div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em] max-w-[14ch]"
-              style={{ fontWeight: 700 }}
-            >
+            <div className="t-eyebrow">[ PROCESS ]</div>
+            <h1 className="t-h1 m-0 mt-3 max-w-[14ch]">
               From kickoff to live.
             </h1>
             <div className="max-w-[600px] mt-5">
@@ -36,15 +33,15 @@ export default function ProcessPage() {
           </div>
         </header>
 
-        <div style={{ borderTop: '1.5px dashed #6B6558' }}>
+        <div >
           <div className="shell py-2">
             {STEPS.map((s, i) => (
               <article
                 key={s.n}
                 className={`grid grid-cols-1 md:grid-cols-[120px_1fr_1.4fr] gap-10 py-10 items-start`}
-                style={i === 0 ? undefined : { borderTop: '1.5px dashed #6B6558' }}
+                style={i === 0 ? undefined : { borderTop: '1.5px dashed var(--color-rule)' }}
               >
-                <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+                <div className="t-eyebrow">
                   PHASE_{s.n}
                 </div>
                 <h2

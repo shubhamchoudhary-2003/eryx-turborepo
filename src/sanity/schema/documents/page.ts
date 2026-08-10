@@ -34,9 +34,19 @@ export const page = defineType({
     defineField({ name: 'excerpt', type: 'text', rows: 3, group: 'content' }),
     defineField({
       name: 'layout',
+      title: 'Sections',
       type: 'array',
       group: 'content',
       of: ALL_BLOCK_TYPES.map((b) => defineArrayMember(b)),
+      // A filterable, icon-led menu — with 17 section types a plain dropdown
+      // becomes unusable.
+      options: {
+        insertMenu: {
+          filter: true,
+          showIcons: true,
+          views: [{ name: 'grid', previewImageUrl: undefined }, { name: 'list' }],
+        },
+      },
       validation: (r) => r.min(1),
     }),
     defineField({ name: 'seo', type: 'seo', group: 'seo' }),

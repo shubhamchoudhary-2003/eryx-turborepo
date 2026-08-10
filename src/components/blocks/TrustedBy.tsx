@@ -1,33 +1,19 @@
 export function TrustedByBlock(props: any) {
   const { label = 'TRUSTED BY ↳', logos } = props;
-  const list: any[] = logos && logos.length
-    ? logos
-    : Array.from({ length: 7 }).map((_, i) => ({ label: `logo ${i + 1}` }));
+  const list: any[] = logos && logos.length ? logos : [];
+  if (!list.length) return null;
+
   return (
-    <section
-      className="py-4"
-      style={{
-        borderTop: '1.5px dashed #6B6558',
-        borderBottom: '1.5px dashed #6B6558',
-      }}
-    >
+    <section className="py-6 rule-y">
       <div className="shell flex items-center gap-8 overflow-hidden">
-        <div className="font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted flex-shrink-0">
-          {label}
-        </div>
-        <div className="flex items-center gap-6 flex-1 overflow-hidden">
+        <div className="t-meta flex-shrink-0">{label}</div>
+        <div className="flex items-center gap-4 flex-1 overflow-hidden">
           {list.map((l: any, i: number) => (
             <div
-              key={i}
-              className="flex items-center justify-center font-mono-brand text-[10.5px] text-muted flex-shrink-0"
-              style={{
-                height: 28,
-                width: 100,
-                border: '1.5px dashed #6B6558',
-                borderRadius: 3,
-              }}
+              key={l._key || i}
+              className="flex items-center justify-center font-mono-brand text-[11px] font-medium text-muted flex-shrink-0 h-[32px] w-[108px] border-[1.5px] border-dashed border-rule rounded-[3px] hover:border-ink hover:text-ink transition-colors"
             >
-              [ {l.label || `logo ${i + 1}`} ]
+              {l.label}
             </div>
           ))}
         </div>

@@ -20,11 +20,8 @@ export default function CareersPage() {
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">[ CAREERS ]</div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em] max-w-[18ch]"
-              style={{ fontWeight: 700 }}
-            >
+            <div className="t-eyebrow">[ CAREERS ]</div>
+            <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
               Build with us.
             </h1>
             <div className="max-w-[600px] mt-5">
@@ -33,9 +30,9 @@ export default function CareersPage() {
           </div>
         </header>
 
-        <section style={{ borderTop: '1.5px dashed #6B6558' }}>
+        <section >
           <div className="shell py-10">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted mb-6">
+            <div className="t-eyebrow mb-6">
               [ OPEN ROLES / {ROLES.length} ]
             </div>
             {ROLES.length === 0 ? (
@@ -54,9 +51,9 @@ export default function CareersPage() {
                 <article
                   key={r.number}
                   className="grid grid-cols-1 md:grid-cols-[120px_1fr_1fr_120px] gap-8 py-8 items-start"
-                  style={i === 0 ? undefined : { borderTop: '1.5px dashed #6B6558' }}
+                  style={i === 0 ? undefined : { borderTop: '1.5px dashed var(--color-rule)' }}
                 >
-                  <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+                  <div className="t-eyebrow">
                     ROLE_{r.number}
                   </div>
                   <h2

@@ -36,7 +36,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <JsonLd data={articleJsonLd(post)} />
       <Nav active="blog" />
       <main className="relative">
-        <div className="shell pt-8 pb-2 flex justify-between items-center font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted border-b border-dashed border-[#6B6558]/60">
+        <div className="shell pt-8 pb-2 flex justify-between items-center t-meta border-b border-dashed border-[var(--color-rule)]/60">
           <span>
             POST_{post.slug?.slice(0, 8).toUpperCase()}
             {post.publishedAt &&
@@ -52,10 +52,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
         <header className="pt-8 pb-8">
           <div className="shell max-w-[820px]">
-            <h1
-              className="font-hand m-0 text-[clamp(40px,5.5vw,68px)] leading-[1.05] tracking-[-0.01em]"
-              style={{ fontWeight: 700 }}
-            >
+            <h1 className="t-h1 m-0 ">
               {post.title}
             </h1>
             {post.excerpt && (
@@ -78,7 +75,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </header>
 
         <div className="shell">
-          <WFImage height={340} caption="[ cover image — full bleed ]" />
+          <WFImage height={420} caption="[ cover image ]" image={post.cover} priority />
         </div>
 
         <article className="py-16">

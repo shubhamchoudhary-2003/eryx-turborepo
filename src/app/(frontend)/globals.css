@@ -1,53 +1,277 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #1A1A1A;
-  --color-ink-2: #0E0E0E;
-  --color-paper: #FBFAF7;
-  --color-paper-2: #EFEDE7;
-  --color-line: rgba(26, 26, 26, 0.12);
-  --color-line-strong: rgba(26, 26, 26, 0.28);
-  --color-muted: rgba(26, 26, 26, 0.58);
-  --color-muted-2: rgba(26, 26, 26, 0.40);
-  --color-r: #ED1C24;
-  --color-g: #6CC04A;
-  --color-b: #3B5BA9;
-  --color-accent: #ED1C24;
+/* ──────────────────────────────────────────────────────────────────────────
+   Design tokens — warm ink on bone, one signal red.
 
+   The studio's identity is a hand-drawn sketch: handwritten headlines,
+   dashed rules, sticky notes. That only reads as deliberate if everything
+   around it is precise — so the palette is warm and narrow, and the type
+   scale is explicit rather than ad-hoc.
+
+   The previous palette used near-primary RGB (#ED1C24 / #6CC04A / #3B5BA9)
+   at full saturation. Those are now a supporting trio, desaturated and
+   darkened to sit on bone, and the accent is a single rust-leaning red.
+
+   Contrast, measured against --color-paper (#F7F4ED):
+     ink        #171512   15.6:1   body copy, headlines
+     ink-soft   #3A352E    9.4:1   secondary copy
+     muted      #5F5849    5.6:1   labels, meta, eyebrows
+     accent     #B33125    5.1:1   links and small accent text
+     rule       #B6AE9C    1.9:1   decorative only, never text
+   White on --color-accent is 5.1:1; white on --color-ink is 15.6:1.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* ---- Surfaces ---------------------------------------------------- */
+  --color-paper: #f7f4ed;        /* page */
+  --color-paper-2: #efeade;      /* recessed bands, input fills */
+  --color-card: #fffdf8;         /* raised cards on paper */
+  --color-ink: #171512;          /* dark bands, footer, buttons */
+  --color-ink-2: #0f0e0c;        /* deepest surface */
+  --color-ink-raised: #221f1a;   /* cards sitting on ink */
+
+  /* ---- Text on light ----------------------------------------------- */
+  --color-body: #171512;
+  --color-ink-soft: #3a352e;
+  --color-muted: #5f5849;        /* 5.6:1 — safe for 11px labels */
+  --color-muted-2: #7d745f;      /* 3.6:1 — decorative meta only */
+
+  /* ---- Text on ink -------------------------------------------------- */
+  --color-on-ink: #f7f4ed;
+  --color-on-ink-soft: #cfc7b5;  /* 9.1:1 on ink */
+  --color-on-ink-dim: #a29883;   /* 5.4:1 on ink */
+
+  /* ---- Accent ------------------------------------------------------- */
+  --color-accent: #b33125;       /* the single signal colour */
+  --color-accent-hover: #94261c;
+  --color-accent-light: #e0685a; /* on ink only — 5.3:1 */
+  --color-accent-wash: #f3e3df;  /* tinted fills */
+
+  /* ---- Supporting trio (the RGB motif, tuned to sit on bone) --------- */
+  --color-r: #b33125;
+  --color-g: #4f7a3f;
+  --color-b: #2f4a86;
+
+  /* ---- Lines -------------------------------------------------------- */
+  --color-rule: #b6ae9c;                    /* the dashed sketch rule */
+  --color-rule-soft: rgb(182 174 156 / 0.55);
+  --color-line: rgb(23 21 18 / 0.14);       /* solid hairlines */
+  --color-line-strong: rgb(23 21 18 / 0.3);
+  --color-line-on-ink: rgb(247 244 237 / 0.16);
+
+  /* ---- Sticky notes (kept — deliberate part of the identity) --------- */
+  --color-note: #fbf3d0;
+  --color-note-ink: #3a3528;
+  --color-note-edge: rgb(23 21 18 / 0.08);
+
+  /* ---- Fonts -------------------------------------------------------- */
   --font-display: 'Instrument Serif', 'Times New Roman', serif;
   --font-hand: 'Architects Daughter', 'Caveat', ui-sans-serif, sans-serif;
   --font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ---- Radii -------------------------------------------------------- */
+  --radius-sketch: 3px;   /* the dashed-box radius, used everywhere */
+  --radius-card: 6px;
+
+  /* ---- Shadows — warm, never neutral black -------------------------- */
+  --shadow-note: 2px 3px 10px rgb(23 21 18 / 0.12);
+  --shadow-card: 0 6px 22px rgb(23 21 18 / 0.07);
+  --shadow-card-hover: 0 14px 34px rgb(23 21 18 / 0.12);
+
+  /* ---- Content widths ----------------------------------------------- */
+  --spacing-shell: 1680px;
+  --spacing-inner: 1160px;
+  --spacing-article: 720px;
 }
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    /* Anchor links must clear the sticky nav. */
+    scroll-padding-top: 96px;
+  }
+
   body {
     font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
     background: var(--color-paper);
-    color: var(--color-ink);
+    color: var(--color-body);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* `clip` not `hidden` — `hidden` on body silently breaks position:sticky. */
+    overflow-x: clip;
+  }
+
+  /* Long unbroken strings (emails, URLs) must wrap, not widen the page. */
+  a, p, li, td, h1, h2, h3, h4 { overflow-wrap: break-word; }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 }
 
 @layer utilities {
+  /* ---- Font families ------------------------------------------------ */
   .font-display { font-family: var(--font-display); }
   .font-hand { font-family: var(--font-hand); }
   .font-sans-brand { font-family: var(--font-sans); }
   .font-mono-brand { font-family: var(--font-mono); }
-  .text-mono-eyebrow {
+
+  /* ---- Type scale ---------------------------------------------------
+     Handwritten headlines need more optical size and looser leading than
+     a grotesk at the same nominal size, and they must never go below ~22px
+     or they stop reading as deliberate.
+     ------------------------------------------------------------------ */
+  .t-display {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: clamp(52px, 8.4vw, 118px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .t-h1 {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: clamp(42px, 6.4vw, 82px);
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+  }
+  .t-h2 {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: clamp(32px, 4.4vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .t-h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+  }
+  .t-lead {
+    font-size: clamp(16px, 1.35vw, 19px);
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+    font-weight: 400;
+  }
+  .t-body { font-size: 15.5px; line-height: 1.68; }
+  .t-small { font-size: 13.5px; line-height: 1.6; color: var(--color-ink-soft); }
+
+  /* Mono eyebrow — the recurring [ LABEL ] micro-type. 600 weight and a
+     wider track keep it legible at 11px, which 400 did not. */
+  .t-eyebrow {
     font-family: var(--font-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-muted);
   }
-  .shell { max-width: 1680px; margin-left: auto; margin-right: auto; padding-left: 48px; padding-right: 48px; }
-  @media (max-width: 768px) {
-    .shell { padding-left: 20px; padding-right: 20px; }
+  .t-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-muted);
   }
+  /* Kept for compatibility with existing markup. */
+  .text-mono-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* ---- The sketch rule ----------------------------------------------
+     Was `border: 1.5px dashed #6B6558` inlined in 29 places. One token now.
+     ------------------------------------------------------------------ */
+  .rule            { border: 1.5px dashed var(--color-rule); border-radius: var(--radius-sketch); }
+  .rule-t          { border-top: 1.5px dashed var(--color-rule); }
+  .rule-b          { border-bottom: 1.5px dashed var(--color-rule); }
+  .rule-y          { border-top: 1.5px dashed var(--color-rule); border-bottom: 1.5px dashed var(--color-rule); }
+  .rule-on-ink     { border: 1.5px dashed var(--color-line-on-ink); border-radius: var(--radius-sketch); }
+  .rule-t-on-ink   { border-top: 1.5px dashed var(--color-line-on-ink); }
+
+  /* Interactive sketch box: firms up to solid ink on hover. */
+  .rule-interactive {
+    border: 1.5px dashed var(--color-rule);
+    border-radius: var(--radius-sketch);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .rule-interactive:hover {
+    border-color: var(--color-ink);
+    border-style: solid;
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ---- Buttons ------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px 26px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: var(--radius-sketch);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border: 1.5px solid var(--color-ink);
+  }
+  .btn-primary:hover { background: var(--color-accent); border-color: var(--color-accent); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1.5px dashed var(--color-ink);
+  }
+  .btn-secondary:hover { background: var(--color-ink); color: var(--color-paper); border-style: solid; }
+  .btn-on-ink {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-paper);
+  }
+  .btn-on-ink:hover { background: var(--color-accent-light); border-color: var(--color-accent-light); }
+
+  /* ---- Layout -------------------------------------------------------- */
+  .shell {
+    max-width: var(--spacing-shell);
+    margin-inline: auto;
+    padding-inline: 48px;
+  }
+  @media (max-width: 900px) { .shell { padding-inline: 28px; } }
+  @media (max-width: 640px) { .shell { padding-inline: 20px; } }
+
+  /* Vertical rhythm for page sections. */
+  .section-y { padding-block: clamp(64px, 8vw, 116px); }
+  .section-y-sm { padding-block: clamp(40px, 5vw, 72px); }
 }
 
 /* Lenis */
@@ -55,3 +279,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

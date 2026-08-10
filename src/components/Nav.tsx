@@ -21,8 +21,7 @@ export async function Nav({ active }: { active?: string }) {
 
   return (
     <nav
-      className="bg-paper sticky top-0 z-40 backdrop-blur-sm"
-      style={{ borderBottom: '1.5px dashed #6B6558' }}
+      className="bg-paper/95 sticky top-0 z-40 backdrop-blur-md rule-b"
     >
       <div className="shell flex items-center justify-between py-4">
         <Link href="/" className="flex items-center gap-2.5 text-ink no-underline">
@@ -51,8 +50,7 @@ export async function Nav({ active }: { active?: string }) {
 
         <Link
           href={cta.href}
-          className="font-mono-brand text-[11px] font-semibold text-ink py-2 px-3 tracking-[0.08em] inline-flex items-center gap-1.5 no-underline hover:bg-ink hover:text-paper transition-colors"
-          style={{ border: '1.5px dashed #6B6558', borderRadius: 3 }}
+          className="t-meta text-ink py-2.5 px-3.5 inline-flex items-center gap-1.5 no-underline rule hover:bg-ink hover:text-paper hover:border-ink transition-colors"
         >
           <span>{`>_>>>`}</span>
           {(cta.label || 'CONTACT').toUpperCase()}

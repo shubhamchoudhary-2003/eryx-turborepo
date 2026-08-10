@@ -32,13 +32,10 @@ function NoHomePage() {
   return (
     <section className="py-32">
       <div className="shell max-w-[720px]">
-        <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">
+        <div className="t-eyebrow">
           [ NO CONTENT YET ]
         </div>
-        <h1
-          className="font-hand m-0 mt-3 text-[clamp(40px,6vw,72px)] leading-[1.05] tracking-[-0.01em]"
-          style={{ fontWeight: 700 }}
-        >
+        <h1 className="t-h1 m-0 mt-3 ">
           Nothing published here yet.
         </h1>
         <p className="mt-6 text-[16px] leading-[1.65] text-muted">

@@ -29,11 +29,8 @@ export default async function AboutPage() {
         {/* HEADER — eyebrow + plain handwritten headline + WFLines (no sticky note, no italic, no underline) */}
         <header className="pt-12 pb-10">
           <div className="shell">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted">[ ABOUT ]</div>
-            <h1
-              className="font-hand m-0 mt-3 text-[clamp(48px,7vw,88px)] leading-[1.05] tracking-[-0.01em] max-w-[18ch]"
-              style={{ fontWeight: 700 }}
-            >
+            <div className="t-eyebrow">[ ABOUT ]</div>
+            <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
               Engineers and designers who actually finish things.
             </h1>
             <div className="max-w-[600px] mt-5">
@@ -43,7 +40,7 @@ export default async function AboutPage() {
         </header>
 
         {/* STATS — dashed top border, 4-col, handwritten numbers */}
-        <section style={{ borderTop: '1.5px dashed #6B6558' }}>
+        <section >
           <div className="shell py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((s, i) => (
               <div key={i}>
@@ -64,13 +61,13 @@ export default async function AboutPage() {
         {/* TEAM — left-aligned eyebrow, 4-col grid, WFImage portraits */}
         <section className="pt-8 pb-14">
           <div className="shell">
-            <div className="font-mono-brand text-[11px] tracking-[0.06em] text-muted mb-4">
+            <div className="t-eyebrow mb-4">
               [ TEAM / {team.length} ]
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {team.map((m: any) => (
                 <div key={m._id}>
-                  <WFImage height={150} caption="[ portrait ]" />
+                  <WFImage height={180} caption="[ portrait ]" image={m.avatar} />
                   <div
                     className="font-hand mt-2 leading-tight"
                     style={{ fontSize: 16, fontWeight: 700 }}
