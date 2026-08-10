@@ -52,6 +52,7 @@ type Post = {
   title: string;
   slug: string;
   hasCover: boolean;
+  coverFilename?: string;
   category?: string;
   /** Titles, for the display word. */
   tags?: string[];
@@ -90,13 +91,21 @@ async function main() {
     `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
       _id, title, "slug": slug.current,
       "hasCover": defined(cover.asset),
+      "coverFilename": cover.asset->originalFilename,
       "category": categories[0]->title,
       "tags": tags[]->title,
       "tagSlugs": tags[]->slug.current
     }`,
   );
 
-  const targets = FORCE || DRY ? posts : posts.filter((p) => !p.hasCover);
+  // Resumable: a post already pointing at the expected filename is done, even
+  // under --force. That makes a timed-out run cheap to restart.
+  const targets = DRY
+    ? posts
+    : posts.filter((p) => {
+        const expected = coverFilename(p.slug, p.category || '', subjectFor(p).headline);
+        return FORCE ? p.coverFilename !== expected : !p.hasCover;
+      });
   if (!targets.length) {
     console.log(`All ${posts.length} posts already have covers. Use --force to re-render.`);
     return;
@@ -144,11 +153,22 @@ async function main() {
 
     if (!assetId) {
       const png = await render(svg);
-      const asset = await client.assets.upload('image', png, {
-        filename,
-        contentType: 'image/png',
-      });
-      assetId = asset._id;
+
+      let asset: { _id: string } | undefined;
+      for (let attempt = 1; attempt <= 4 && !asset; attempt++) {
+        try {
+          asset = await client.assets.upload('image', png, {
+            filename,
+            contentType: 'image/png',
+          });
+        } catch (error) {
+          if (attempt === 4) throw error;
+          console.warn(`  retry ${attempt}/3 for ${post.slug}: ${(error as Error).message}`);
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+        }
+      }
+
+      assetId = asset!._id;
       byFilename.set(filename, assetId);
       uploaded++;
     } else {
