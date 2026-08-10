@@ -22,11 +22,36 @@ export const post = defineType({
     defineField({ name: 'cover', type: 'imageWithAlt', group: 'content' }),
     defineField({ name: 'body', type: 'richTextContent', group: 'content' }),
     defineField({
+      name: 'faq',
+      title: 'FAQ',
+      type: 'array',
+      group: 'content',
+      of: [defineArrayMember({ type: 'faqItem' })],
+      description:
+        'Rendered below the article and emitted as FAQPage structured data. Four to six questions is the sweet spot.',
+    }),
+    defineField({
       name: 'publishedAt',
       title: 'Published at',
       type: 'datetime',
       group: 'meta',
       initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'updatedAt',
+      title: 'Last updated',
+      type: 'datetime',
+      group: 'meta',
+      description:
+        'Drives `dateModified`. Bump it whenever the substance changes — freshness is a ranking input.',
+    }),
+    defineField({
+      name: 'source',
+      type: 'string',
+      group: 'meta',
+      readOnly: true,
+      hidden: true,
+      description: 'Set to "markdown" for posts managed by content/blog/*.md.',
     }),
     defineField({
       name: 'authors',

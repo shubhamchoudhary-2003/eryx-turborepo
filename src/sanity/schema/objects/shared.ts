@@ -127,6 +127,24 @@ export const imageWithAlt = defineType({
   ],
 });
 
+/** One question and answer. Drives the on-page FAQ and the FAQPage JSON-LD. */
+export const faqItem = defineType({
+  name: 'faqItem',
+  title: 'Question',
+  type: 'object',
+  fields: [
+    defineField({ name: 'question', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'answer',
+      type: 'text',
+      rows: 4,
+      description: 'Plain text — it is emitted verbatim as the FAQPage answer.',
+      validation: (r) => r.required(),
+    }),
+  ],
+  preview: { select: { title: 'question', subtitle: 'answer' } },
+});
+
 /** Replaces the seoPlugin fields on Pages, Posts, Case Studies and Services. */
 export const seo = defineType({
   name: 'seo',
@@ -137,10 +155,34 @@ export const seo = defineType({
     defineField({
       name: 'metaTitle',
       type: 'string',
-      description: 'Falls back to the document title. " — Eryx Innovations Lab" is appended.',
+      description:
+        'Falls back to the document title. " — Eryx Innovations Lab" is appended. Aim for ≤60 characters.',
+      validation: (r) => r.max(70).warning('Titles over ~60 characters get truncated in results.'),
     }),
-    defineField({ name: 'metaDescription', type: 'text', rows: 3 }),
+    defineField({
+      name: 'metaDescription',
+      type: 'text',
+      rows: 3,
+      validation: (r) =>
+        r.max(165).warning('Descriptions over ~155 characters get truncated in results.'),
+    }),
     defineField({ name: 'metaImage', type: 'imageWithAlt' }),
+    defineField({
+      name: 'focusKeyword',
+      type: 'string',
+      description: 'The single query this page is written to win. Editorial note — not rendered.',
+    }),
+    defineField({
+      name: 'canonicalUrl',
+      type: 'url',
+      description: 'Only set this when the canonical lives on another URL. Otherwise leave empty.',
+    }),
+    defineField({
+      name: 'noindex',
+      title: 'Hide from search engines',
+      type: 'boolean',
+      initialValue: false,
+    }),
   ],
 });
 
@@ -155,5 +197,6 @@ export const sharedObjects = [
   processStep,
   footerColumn,
   imageWithAlt,
+  faqItem,
   seo,
 ];

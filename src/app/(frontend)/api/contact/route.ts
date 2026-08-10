@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { hasWriteToken, writeClient } from '@/sanity/writeClient';
+import { hasWriteToken, writeClient, writeTokenLooksValid } from '@/sanity/writeClient';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,8 +13,12 @@ const str = (v: unknown): string | undefined => {
 };
 
 export async function POST(request: Request) {
-  if (!hasWriteToken) {
-    console.error('SANITY_API_WRITE_TOKEN is not set — cannot store contact submissions.');
+  if (!hasWriteToken || !writeTokenLooksValid) {
+    console.error(
+      hasWriteToken
+        ? 'SANITY_API_WRITE_TOKEN is set but does not look like a Sanity token (expected an "sk"-prefixed value). Check for quotes or a truncated paste in the hosting env.'
+        : 'SANITY_API_WRITE_TOKEN is not set — cannot store contact submissions.',
+    );
     return NextResponse.json({ error: 'Form is not configured.' }, { status: 500 });
   }
 

@@ -49,16 +49,54 @@ const CALLOUT_TONES: Record<string, { wrap: string; label: string; mark: string 
 const linkClass =
   'text-ink underline decoration-accent decoration-[1.5px] underline-offset-[3px] hover:text-accent transition-colors';
 
+/** Stable, URL-safe id for a heading — must match `headings()` below. */
+export function slugifyHeading(text: string) {
+  return text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[‘’“”]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+/** Flattens a heading node's children back to plain text for the id. */
+function headingText(children: unknown, value: any): string {
+  const fromValue = (value?.children || []).map((c: any) => c?.text || '').join('');
+  if (fromValue) return fromValue;
+  return Array.isArray(children) ? children.filter((c) => typeof c === 'string').join('') : '';
+}
+
 const components: PortableTextComponents = {
   block: {
-    h1: ({ children }) => <h2 className="t-h2 mt-14 mb-5 first:mt-0">{children}</h2>,
-    h2: ({ children }) => (
-      <h2 className="font-display text-[clamp(26px,3.2vw,40px)] leading-[1.12] tracking-[-0.015em] mt-14 mb-4 first:mt-0">
+    // Headings carry slugified ids so the table of contents can link to them,
+    // and so Google can surface them as anchor sitelinks.
+    h1: ({ children, value }) => (
+      <h2 id={slugifyHeading(headingText(children, value))} className="t-h2 mt-14 mb-5 first:mt-0">
         {children}
       </h2>
     ),
-    h3: ({ children }) => <h3 className="t-h3 mt-10 mb-3">{children}</h3>,
-    h4: ({ children }) => <h4 className="t-eyebrow mt-9 mb-2.5">{children}</h4>,
+    h2: ({ children, value }) => (
+      <h2
+        id={slugifyHeading(headingText(children, value))}
+        className="font-display text-[clamp(26px,3.2vw,40px)] leading-[1.12] tracking-[-0.015em] mt-14 mb-4 first:mt-0 scroll-mt-24"
+      >
+        {children}
+      </h2>
+    ),
+    h3: ({ children, value }) => (
+      <h3 id={slugifyHeading(headingText(children, value))} className="t-h3 mt-10 mb-3 scroll-mt-24">
+        {children}
+      </h3>
+    ),
+    h4: ({ children, value }) => (
+      <h4
+        id={slugifyHeading(headingText(children, value))}
+        className="t-eyebrow mt-9 mb-2.5 scroll-mt-24"
+      >
+        {children}
+      </h4>
+    ),
     lead: ({ children }) => <p className="t-lead my-6">{children}</p>,
     blockquote: ({ children }) => (
       <blockquote className="my-9 pl-7 border-l-[1.5px] border-dashed border-rule font-display text-[21px] leading-[1.5] text-ink-soft">
@@ -197,6 +235,49 @@ const components: PortableTextComponents = {
       );
     },
 
+    dataTable: ({ value }) => {
+      if (!value?.headers?.length) return null;
+      return (
+        <figure className="my-10">
+          {/* The wrapper scrolls, never the page. */}
+          <div className="overflow-x-auto border-[1.5px] border-solid border-line rounded-[3px]">
+            <table className="w-full border-collapse text-[14.5px]">
+              <thead>
+                <tr className="bg-ink text-on-ink">
+                  {value.headers.map((h: string, i: number) => (
+                    <th
+                      key={i}
+                      scope="col"
+                      className="text-left font-mono-brand text-[10.5px] font-medium tracking-[0.08em] uppercase px-4 py-3 whitespace-nowrap"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(value.rows || []).map((row: any, r: number) => (
+                  <tr key={row?._key || r} className={r % 2 ? 'bg-paper-2/60' : ''}>
+                    {(row?.cells || []).map((cell: string, c: number) => (
+                      <td
+                        key={c}
+                        className={`px-4 py-3 align-top leading-[1.55] border-t border-solid border-line ${
+                          c === 0 ? 'font-medium' : 'text-ink-soft'
+                        }`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {value.caption && <figcaption className="t-meta mt-3">{value.caption}</figcaption>}
+        </figure>
+      );
+    },
+
     pullQuote: ({ value }) => {
       if (!value?.quote) return null;
       return (
@@ -259,14 +340,35 @@ export function PortableText({ value }: { value: PortableTextProps['value'] }) {
   return <BasePortableText value={value} components={components} />;
 }
 
-/** Rough reading time, replacing Payload's `readingTime` beforeChange hook. */
-export function readingTime(blocks: any[] | undefined): number {
-  if (!blocks?.length) return 1;
-  const words = blocks
+/** Plain-text word count of a Portable Text body. */
+export function wordCount(blocks: any[] | undefined): number {
+  if (!blocks?.length) return 0;
+  return blocks
     .filter((b) => b?._type === 'block')
     .flatMap((b) => (b.children || []).map((c: any) => c.text || ''))
     .join(' ')
     .split(/\s+/)
     .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
+}
+
+/** Rough reading time, replacing Payload's `readingTime` beforeChange hook. */
+export function readingTime(blocks: any[] | undefined): number {
+  return Math.max(1, Math.round(wordCount(blocks) / 220));
+}
+
+export type Heading = { id: string; text: string; level: 2 | 3 };
+
+/**
+ * H2s and H3s in document order, for the article's table of contents. Ids match
+ * what the heading renderers above emit.
+ */
+export function headings(blocks: any[] | undefined): Heading[] {
+  if (!blocks?.length) return [];
+  return blocks
+    .filter((b) => b?._type === 'block' && (b.style === 'h2' || b.style === 'h3'))
+    .map((b) => {
+      const text = (b.children || []).map((c: any) => c.text || '').join('').trim();
+      return { id: slugifyHeading(text), text, level: b.style === 'h2' ? (2 as const) : (3 as const) };
+    })
+    .filter((h) => h.text && h.id);
 }

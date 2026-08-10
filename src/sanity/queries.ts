@@ -177,33 +177,64 @@ export const siteSettingsQuery = groq`
  * `$cat` / `$tag` are slugs, or `""` for "no filter" — which is what Payload's
  * conditionally-built `where` object did.
  */
+/** Shared filter for every post listing. Empty `$cat`/`$tag` means "no filter". */
+const postFilter = groq`
+  _type == "post"
+  && defined(slug.current)
+  && ($cat == "" || $cat in categories[]->slug.current)
+  && ($tag == "" || $tag in tags[]->slug.current)
+`;
+
+/**
+ * Paginated rather than capped: the old fixed `[0...50]` slice silently dropped
+ * posts once the library outgrew it.
+ */
 export const postsQuery = groq`
-  *[
-    _type == "post"
-    && defined(slug.current)
-    && ($cat == "" || $cat in categories[]->slug.current)
-    && ($tag == "" || $tag in tags[]->slug.current)
-  ] | order(publishedAt desc)[0...50]{
+  *[${postFilter}] | order(publishedAt desc)[$start...$end]{
     ${postCard}
   }
 `;
 
-export const postsCountQuery = groq`count(*[_type == "post" && defined(slug.current)])`;
+export const postsCountQuery = groq`count(*[${postFilter}])`;
 
 export const categoriesQuery = groq`
   *[_type == "category" && defined(slug.current)] | order(title asc)[0...50]{
+    _id, title, "slug": slug.current, description,
+    "count": count(*[_type == "post" && references(^._id)])
+  }
+`;
+
+export const categoryBySlugQuery = groq`
+  *[_type == "category" && slug.current == $slug][0]{
+    _id, title, "slug": slug.current, description, ${seoFields}
+  }
+`;
+
+export const tagBySlugQuery = groq`
+  *[_type == "tag" && slug.current == $slug][0]{
     _id, title, "slug": slug.current
+  }
+`;
+
+export const tagsQuery = groq`
+  *[_type == "tag" && defined(slug.current) && count(*[_type == "post" && references(^._id)]) > 0]
+  | order(title asc)[0...100]{
+    _id, title, "slug": slug.current,
+    "count": count(*[_type == "post" && references(^._id)])
   }
 `;
 
 export const postBySlugQuery = groq`
   *[_type == "post" && slug.current == $slug][0]{
     _id,
+    _updatedAt,
     title,
     "slug": slug.current,
     excerpt,
     publishedAt,
+    updatedAt,
     body[]{ ${portableText} },
+    faq[]{ _key, question, answer },
     cover { ${imageFields} },
     ${seoFields},
     authors[]->{ _id, name, bio, avatar { ${imageFields} } },
@@ -212,9 +243,29 @@ export const postBySlugQuery = groq`
   }
 `;
 
+/**
+ * Related reading. Scored by shared tags first, then shared category, so a
+ * cluster of posts on one topic links itself together without hand-curation.
+ */
+export const relatedPostsQuery = groq`
+  *[
+    _type == "post"
+    && defined(slug.current)
+    && slug.current != $slug
+  ]{
+    ${postCard},
+    "score": count((tags[]->slug.current)[@ in $tags]) * 2
+           + count((categories[]->slug.current)[@ in $cats])
+  } | order(score desc, publishedAt desc)[0...3]
+`;
+
+export const postSlugsQuery = groq`
+  *[_type == "post" && defined(slug.current)].slug.current
+`;
+
 export const postsForFeedQuery = groq`
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc)[0...50]{
-    title, "slug": slug.current, excerpt, publishedAt
+    title, "slug": slug.current, excerpt, publishedAt, updatedAt, _updatedAt
   }
 `;
 
@@ -268,7 +319,58 @@ export const teamMembersQuery = groq`
 // ---------- Sitemap ----------------------------------------------------------
 
 export const sitemapQuery = groq`{
-  "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current },
-  "posts": *[_type == "post" && defined(slug.current)]{ "slug": slug.current },
-  "caseStudies": *[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }
+  "pages": *[_type == "page" && defined(slug.current) && seo.noindex != true]{
+    "slug": slug.current, "lastmod": coalesce(updatedAt, _updatedAt)
+  },
+  "posts": *[_type == "post" && defined(slug.current) && seo.noindex != true]
+    | order(publishedAt desc){
+      "slug": slug.current, "lastmod": coalesce(updatedAt, _updatedAt)
+    },
+  "caseStudies": *[_type == "caseStudy" && defined(slug.current) && seo.noindex != true]{
+    "slug": slug.current, "lastmod": _updatedAt
+  },
+  "categories": *[_type == "category" && defined(slug.current)
+    && count(*[_type == "post" && references(^._id)]) > 0]{
+      "slug": slug.current,
+      "lastmod": *[_type == "post" && references(^._id)] | order(_updatedAt desc)[0]._updatedAt
+    },
+  "tags": *[_type == "tag" && defined(slug.current)
+    && count(*[_type == "post" && references(^._id)]) > 0]{
+      "slug": slug.current,
+      "lastmod": *[_type == "post" && references(^._id)] | order(_updatedAt desc)[0]._updatedAt
+    },
+  "postCount": count(*[_type == "post" && defined(slug.current) && seo.noindex != true])
 }`;
+
+// ---------- AI-crawler surfaces ----------------------------------------------
+
+/** Index used by /llms.txt — titles, paths and one-line summaries. */
+export const llmsIndexQuery = groq`{
+  "posts": *[_type == "post" && defined(slug.current) && seo.noindex != true]
+    | order(publishedAt desc){
+      title, "slug": slug.current, excerpt, publishedAt,
+      "categories": categories[]->title
+    },
+  "pages": *[_type == "page" && defined(slug.current) && seo.noindex != true]{
+    title, "slug": slug.current, "excerpt": seo.metaDescription
+  },
+  "caseStudies": *[_type == "caseStudy" && defined(slug.current)]{
+    title, "slug": slug.current, "excerpt": summary
+  },
+  "services": *[_type == "service" && defined(slug.current)] | order(number asc){
+    title, "slug": slug.current, "excerpt": tagline
+  }
+}`;
+
+/** Full bodies for /llms-full.txt and the `.md` variants. */
+export const llmsFullQuery = groq`
+  *[_type == "post" && defined(slug.current) && seo.noindex != true]
+  | order(publishedAt desc){
+    title, "slug": slug.current, excerpt, publishedAt, updatedAt,
+    "categories": categories[]->title,
+    "tags": tags[]->title,
+    "authors": authors[]->name,
+    faq[]{ question, answer },
+    body[]{ ${portableText} }
+  }
+`;

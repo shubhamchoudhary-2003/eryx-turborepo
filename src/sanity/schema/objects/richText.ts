@@ -124,6 +124,57 @@ export const divider = defineType({
   preview: { select: { style: 'style' }, prepare: ({ style }) => ({ title: `Divider · ${style}` }) },
 });
 
+export const tableRow = defineType({
+  name: 'tableRow',
+  title: 'Row',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'cells',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+      validation: (r) => r.required(),
+    }),
+  ],
+  preview: {
+    select: { cells: 'cells' },
+    prepare: ({ cells }) => ({ title: (cells || []).join(' · ') }),
+  },
+});
+
+/**
+ * A comparison table. Long-form commerce writing lives on side-by-side
+ * comparisons, and a real `<table>` reads better to both people and crawlers
+ * than a bulleted approximation of one.
+ */
+export const dataTable = defineType({
+  name: 'dataTable',
+  title: 'Table',
+  type: 'object',
+  fields: [
+    defineField({ name: 'caption', type: 'string' }),
+    defineField({
+      name: 'headers',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'rows',
+      type: 'array',
+      of: [defineArrayMember({ type: 'tableRow' })],
+      validation: (r) => r.required(),
+    }),
+  ],
+  preview: {
+    select: { caption: 'caption', headers: 'headers', rows: 'rows' },
+    prepare: ({ caption, headers, rows }) => ({
+      title: caption || (headers || []).join(' · ') || 'Table',
+      subtitle: `Table · ${(rows || []).length} rows`,
+    }),
+  },
+});
+
 export const pullQuote = defineType({
   name: 'pullQuote',
   title: 'Pull quote',
@@ -210,6 +261,7 @@ export const richTextContent = defineType({
     defineArrayMember({ type: 'imageWithAlt' }),
     defineArrayMember({ type: 'codeBlock' }),
     defineArrayMember({ type: 'callout' }),
+    defineArrayMember({ type: 'dataTable' }),
     defineArrayMember({ type: 'pullQuote' }),
     defineArrayMember({ type: 'videoEmbed' }),
     defineArrayMember({ type: 'divider' }),
@@ -223,4 +275,13 @@ export const richTextContent = defineType({
   },
 });
 
-export const richTextObjects = [codeBlock, callout, videoEmbed, divider, pullQuote, richTextContent];
+export const richTextObjects = [
+  codeBlock,
+  callout,
+  tableRow,
+  dataTable,
+  videoEmbed,
+  divider,
+  pullQuote,
+  richTextContent,
+];

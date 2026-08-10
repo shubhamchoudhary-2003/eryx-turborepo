@@ -1,0 +1,75 @@
+{
+  "categories": {
+    "medusa": {
+      "title": "Medusa",
+      "description": "Guides, architecture deep-dives and production notes on MedusaJS — the open-source, TypeScript-native commerce platform we build on."
+    },
+    "commerce": {
+      "title": "Commerce",
+      "description": "Platform decisions, migrations and the business side of running a store — replatforming, total cost of ownership, compliance and risk."
+    },
+    "engineering": {
+      "title": "Engineering",
+      "description": "How we build: architecture, performance, infrastructure and the trade-offs behind them."
+    },
+    "design": {
+      "title": "Design",
+      "description": "Design systems, typography and interface craft from the studio."
+    },
+    "studio": {
+      "title": "Studio",
+      "description": "How the studio runs — process, cadence and the way we work with clients."
+    }
+  },
+  "tags": {
+    "medusa": "Medusa",
+    "medusa-v2": "Medusa v2",
+    "architecture": "Architecture",
+    "workflows": "Workflows",
+    "modules": "Modules",
+    "plugins": "Plugins",
+    "admin": "Admin",
+    "deployment": "Deployment",
+    "devops": "DevOps",
+    "docker": "Docker",
+    "database": "Database",
+    "storefront": "Storefront",
+    "nextjs": "Next.js",
+    "checkout": "Checkout",
+    "seo": "SEO",
+    "i18n": "Internationalisation",
+    "payments": "Payments",
+    "stripe": "Stripe",
+    "fulfillment": "Fulfillment",
+    "tax": "Tax",
+    "notifications": "Notifications",
+    "migration": "Migration",
+    "shopify": "Shopify",
+    "woocommerce": "WooCommerce",
+    "magento": "Magento",
+    "comparison": "Comparison",
+    "headless": "Headless",
+    "b2b": "B2B",
+    "subscriptions": "Subscriptions",
+    "marketplace": "Marketplace",
+    "search": "Search",
+    "cms": "CMS",
+    "caching": "Caching",
+    "observability": "Observability",
+    "testing": "Testing",
+    "security": "Security",
+    "compliance": "Compliance",
+    "vape": "Vape",
+    "high-risk": "High-risk",
+    "performance": "Performance",
+    "process": "Process",
+    "hydrogen": "Hydrogen",
+    "payload": "Payload",
+    "design-systems": "Design Systems"
+  },
+  "authors": {
+    "shubham-verma": "author-shubham-verma",
+    "ananya-iyer": "author-ananya-iyer",
+    "rahul-mehta": "author-rahul-mehta"
+  }
+}

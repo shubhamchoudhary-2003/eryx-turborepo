@@ -12,6 +12,7 @@ import {
   TWITTER_HANDLE,
   ogImageUrl,
   organizationJsonLd,
+  websiteJsonLd,
 } from '@/sanity/seo';
 
 export const metadata: Metadata = {
@@ -72,7 +73,14 @@ export default async function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;700&display=swap"
           rel="stylesheet"
         />
-        <JsonLd data={organizationJsonLd(settings)} />
+        {/* The two site-wide entities every other page's graph refers to by @id. */}
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@graph': [organizationJsonLd(settings), websiteJsonLd()],
+          }}
+        />
+        <link rel="alternate" type="text/markdown" href={`${SITE_URL}/llms.txt`} />
       </head>
       <body>
         <SmoothScroll />
