@@ -35,7 +35,7 @@ export default function ProcessPage() {
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
-            <div className="t-eyebrow">[ PROCESS ]</div>
+            <div className="t-eyebrow">PROCESS</div>
             <h1 className="t-h1 m-0 mt-3 max-w-[14ch]">
               From kickoff to live.
             </h1>

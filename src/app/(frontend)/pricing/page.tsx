@@ -33,7 +33,7 @@ export default async function PricingPage() {
       <main>
         <header className="pt-12 pb-10 text-center">
           <div className="shell">
-            <div className="t-eyebrow">[ PRICING ]</div>
+            <div className="t-eyebrow">PRICING</div>
             <h1 className="t-h1 m-0 mt-3 mx-auto max-w-[18ch]">
               Three ways to work with us.
             </h1>

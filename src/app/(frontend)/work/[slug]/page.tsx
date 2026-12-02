@@ -91,7 +91,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         {/* Brief — 2-col label / body. If no brief, show dotted lines (WFLines) like the wireframe. */}
         <section className="shell py-12 grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-12">
           <div className="t-meta">
-            [ THE BRIEF ]
+            THE BRIEF
           </div>
           {cs.brief ? (
             <div className="text-[16px] leading-[1.65] max-w-[68ch] whitespace-pre-line">

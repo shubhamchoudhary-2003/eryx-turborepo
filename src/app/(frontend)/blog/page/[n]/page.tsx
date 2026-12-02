@@ -42,7 +42,7 @@ export default async function BlogPageN({ params }: { params: Promise<{ n: strin
 
   return (
     <ArchiveLayout
-      eyebrow={`[ Field notes / page ${page} of ${totalPages} ]`}
+      eyebrow={`Field notes / page ${page} of ${totalPages}`}
       heading={title}
       posts={posts}
       categories={categories}

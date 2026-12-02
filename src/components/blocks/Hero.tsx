@@ -7,13 +7,13 @@ export function HeroBlock(props: any) {
 
   return (
     <section className="relative pt-14 pb-20 overflow-hidden">
-      <div className="shell grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-12 items-start">
+      <div className="shell grid grid-cols-1 lg:grid-cols-[1fr_200px] gap-12 items-start">
         <div className="relative z-10">
           {chips.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-9 t-meta">
               {chips.map((c, i) => (
                 <span key={i} className="flex items-center gap-2">
-                  <span>[ {c.toUpperCase()} ]</span>
+                  <span>{c.toUpperCase()}</span>
                   {i < chips.length - 1 && (
                     <span aria-hidden className="text-accent">
                       •
@@ -65,16 +65,13 @@ export function HeroBlock(props: any) {
         </div>
 
         {/* RGB grid motif */}
-        <div
-          className="hidden lg:grid grid-cols-2 grid-rows-3 gap-2 w-[260px] h-[260px] mt-4 self-start"
-          aria-hidden
-        >
-          <div />
-          <div className="bg-red" />
-          <div className="bg-green" />
-          <div />
-          <div />
-          <div className="bg-blue" />
+        <div className="hidden lg:grid grid-cols-2 gap-2 w-[200px] mt-4 self-start" aria-hidden>
+          <div className="aspect-square" />
+          <div className="aspect-square bg-red" />
+          <div className="aspect-square bg-green" />
+          <div className="aspect-square" />
+          <div className="aspect-square" />
+          <div className="aspect-square bg-blue" />
         </div>
       </div>
     </section>

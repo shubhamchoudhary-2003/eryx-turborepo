@@ -10,8 +10,8 @@ export function ImageTextBlock(props: any) {
       <div className={imageSide === 'start' ? 'lg:order-2' : ''}>
         {(eyebrowNum || eyebrowLabel) && (
           <div className={`t-eyebrow mb-3 ${onInk ? 'text-on-ink-dim' : ''}`}>
-            [ {eyebrowNum ? `${eyebrowNum} / ` : ''}
-            {eyebrowLabel} ]
+            {eyebrowNum ? `${eyebrowNum} / ` : ''}
+            {eyebrowLabel}
           </div>
         )}
         {heading && <h2 className="t-h2 m-0">{heading}</h2>}

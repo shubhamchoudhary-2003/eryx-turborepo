@@ -10,7 +10,7 @@ export function StackBlock(props: any) {
     <section className="section-y-sm rule-y">
       <div className="shell">
         <div className="t-eyebrow mb-6">
-          [ {eyebrowNum} / {eyebrowLabel} ] <span className="text-ink-soft">{label}</span>
+          {eyebrowNum} / {eyebrowLabel} <span className="text-ink-soft">{label}</span>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {list.map((t, i) => (

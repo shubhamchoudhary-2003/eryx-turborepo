@@ -655,7 +655,7 @@ function buildDocs() {
     _type: 'siteSettings',
     siteName: 'Eryx Innovations Lab',
     tagline: 'Commerce and software that ships.',
-    contactEmail: 'hello@eryxinnovationslab.com',
+    contactEmail: 'shubham@eryxinnovationslab.com',
     location: 'Faridabad → Worldwide',
     bookingNote: 'Booking projects · Q3 2026',
     socials: keyed(
@@ -1068,7 +1068,7 @@ function buildDocs() {
           h(2, 'Cookies'),
           p('We use first-party analytics only. No third-party trackers.'),
           h(2, 'Contact'),
-          p('Questions? hello@eryxinnovationslab.com'),
+          p('Questions? shubham@eryxinnovationslab.com'),
         ]),
       },
     ],

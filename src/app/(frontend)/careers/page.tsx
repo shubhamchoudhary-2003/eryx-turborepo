@@ -32,7 +32,7 @@ export default function CareersPage() {
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
-            <div className="t-eyebrow">[ CAREERS ]</div>
+            <div className="t-eyebrow">CAREERS</div>
             <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
               Build with us.
             </h1>
@@ -45,16 +45,16 @@ export default function CareersPage() {
         <section >
           <div className="shell py-10">
             <div className="t-eyebrow mb-6">
-              [ OPEN ROLES / {ROLES.length} ]
+              OPEN ROLES / {ROLES.length}
             </div>
             {ROLES.length === 0 ? (
               <div className="font-mono-brand text-[12px] text-muted py-12 text-center">
                 ↳ No open roles right now. Drop us a line at{' '}
                 <a
-                  href="mailto:hello@eryxinnovationslab.com"
+                  href="mailto:shubham@eryxinnovationslab.com"
                   className="text-ink no-underline hover:text-accent"
                 >
-                  hello@eryxinnovationslab.com
+                  shubham@eryxinnovationslab.com
                 </a>{' '}
                 if you think you'd be a fit.
               </div>

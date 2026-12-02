@@ -18,7 +18,7 @@ export default async function BlogIndex() {
 
   return (
     <ArchiveLayout
-      eyebrow="[ Field notes ]"
+      eyebrow="Field notes"
       heading={TITLE}
       intro={DESCRIPTION}
       posts={posts}

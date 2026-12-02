@@ -43,7 +43,7 @@ function NoHomePage() {
     <section className="py-32">
       <div className="shell max-w-[720px]">
         <div className="t-eyebrow">
-          [ NO CONTENT YET ]
+          NO CONTENT YET
         </div>
         <h1 className="t-h1 m-0 mt-3 ">
           Nothing published here yet.

@@ -61,7 +61,7 @@ export default async function TagArchivePage({
 
   return (
     <ArchiveLayout
-      eyebrow={`[ TAG / ${(tag.title || '').toUpperCase()} / PAGE ${page} ]`}
+      eyebrow={`TAG / ${(tag.title || '').toUpperCase()} / PAGE ${page}`}
       heading={title}
       posts={posts}
       categories={categories}

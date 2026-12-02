@@ -34,7 +34,7 @@ export default async function WorkIndexPage() {
         <header className="pt-12 pb-6">
           <div className="shell relative">
             <div className="t-eyebrow">
-              [ WORK / {items.length} PROJECTS ]
+              WORK / {items.length} PROJECTS
             </div>
             <h1 className="t-h1 m-0 mt-3 ">
               Selected work.

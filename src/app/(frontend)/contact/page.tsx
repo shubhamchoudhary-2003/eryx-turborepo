@@ -36,7 +36,7 @@ export default async function ContactPage() {
           {/* LEFT — eyebrow, headline, contact lines, social */}
           <aside>
             <div className="t-eyebrow">
-              [ CONTACT ]
+              CONTACT
             </div>
             <h1 className="t-h1 m-0 mt-3 ">
               Tell us what<br />you&apos;re building.
@@ -65,7 +65,7 @@ export default async function ContactPage() {
                   href={s.url}
                   className="no-underline text-ink hover:text-accent"
                 >
-                  [ {(s.label || '').toUpperCase()} ]
+                  {(s.label || '').toUpperCase()}
                 </a>
               ))}
             </div>

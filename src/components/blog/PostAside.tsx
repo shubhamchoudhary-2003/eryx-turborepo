@@ -71,7 +71,7 @@ export function RelatedPosts({ posts }: { posts: PostCard[] }) {
 
   return (
     <section className="mt-20 pt-12 border-t border-rule">
-      <div className="t-eyebrow mb-6">[ Keep reading ]</div>
+      <div className="t-eyebrow mb-6">Keep reading</div>
       <PostGrid posts={posts} priorityCount={0} className="md:grid-cols-3" />
     </section>
   );

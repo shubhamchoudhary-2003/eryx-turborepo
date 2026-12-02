@@ -2,12 +2,15 @@
 
 import { useState } from 'react';
 
+import { Button, Field, Input, Select, Textarea, type SelectOption } from './ui';
+
 type Field = {
   type: 'text' | 'email' | 'textarea' | 'select';
   name: string;
   label: string;
   required?: boolean;
-  options?: { value: string; label: string }[];
+  placeholder?: string;
+  options?: SelectOption[];
 };
 
 /**
@@ -16,18 +19,18 @@ type Field = {
  * to Sanity.
  */
 const FIELDS: Field[] = [
-  { type: 'text', name: 'name', label: 'Name', required: true },
-  { type: 'email', name: 'email', label: 'Email', required: true },
-  { type: 'text', name: 'company', label: 'Company' },
+  { type: 'text', name: 'name', label: 'Name', required: true, placeholder: 'Your name' },
+  { type: 'email', name: 'email', label: 'Email', required: true, placeholder: 'you@company.com' },
+  { type: 'text', name: 'company', label: 'Company', placeholder: 'Optional' },
   {
     type: 'select',
     name: 'projectType',
     label: 'Project type',
     options: [
-      { value: 'e-comm', label: 'E-comm' },
-      { value: 'web-app', label: 'Web app' },
-      { value: 'ai', label: 'AI' },
-      { value: 'other', label: 'Other' },
+      { value: 'e-comm', label: 'E-commerce', hint: 'Medusa, headless storefronts, migrations' },
+      { value: 'web-app', label: 'Web application', hint: 'SaaS, dashboards, internal tools' },
+      { value: 'ai', label: 'AI system', hint: 'Agents, RAG, workflow automation' },
+      { value: 'other', label: 'Something else' },
     ],
   },
   {
@@ -36,11 +39,17 @@ const FIELDS: Field[] = [
     label: 'Budget',
     options: [
       { value: '<25k', label: 'Under $25k' },
-      { value: '25-75k', label: '$25k–$75k' },
-      { value: '75k+', label: '$75k+' },
+      { value: '25-75k', label: '$25k – $75k' },
+      { value: '75k+', label: '$75k and up' },
     ],
   },
-  { type: 'textarea', name: 'message', label: 'Tell us about your project', required: true },
+  {
+    type: 'textarea',
+    name: 'message',
+    label: 'Tell us about your project',
+    required: true,
+    placeholder: 'What are you building, and where are you stuck?',
+  },
 ];
 
 export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
@@ -76,53 +85,35 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
     );
   }
 
-  const inputBase =
-    'w-full bg-card border border-line px-4 py-3.5 font-mono-brand text-[16px] sm:text-[13px] transition-colors focus:outline-none focus:border-ink';
-
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
-      {FIELDS.map((f) => (
-        <label key={f.name} className="grid gap-2">
-          <span className="font-mono-brand text-[11px] tracking-[0.18em] uppercase text-muted">
-            ↳ {f.label}
-            {f.required && <span className="text-accent ml-1">*</span>}
-          </span>
-          {f.type === 'textarea' ? (
-            <textarea
-              name={f.name}
-              required={f.required}
-              rows={5}
-              className={inputBase}
-            />
-          ) : f.type === 'select' ? (
-            <select name={f.name} required={f.required} className={inputBase}>
-              <option value="">Select…</option>
-              {(f.options || []).map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              type={f.type === 'email' ? 'email' : 'text'}
-              name={f.name}
-              required={f.required}
-              className={inputBase}
-            />
-          )}
-        </label>
-      ))}
-      <button
-        type="submit"
-        disabled={status === 'sending'}
-        className="btn btn-primary mt-2 cursor-pointer disabled:opacity-50"
-      >
-        {status === 'sending' ? 'Sending…' : 'SEND PROJECT BRIEF →'}
-      </button>
+    <form onSubmit={onSubmit} className="grid gap-6">
+      {FIELDS.map((f) => {
+        const id = `contact-${f.name}`;
+        return (
+          <Field key={f.name} id={id} label={f.label} required={f.required}>
+            {f.type === 'textarea' ? (
+              <Textarea id={id} name={f.name} required={f.required} rows={5} placeholder={f.placeholder} />
+            ) : f.type === 'select' ? (
+              <Select id={id} name={f.name} required={f.required} options={f.options || []} />
+            ) : (
+              <Input
+                id={id}
+                type={f.type}
+                name={f.name}
+                required={f.required}
+                placeholder={f.placeholder}
+                autoComplete={f.name === 'company' ? 'organization' : f.name}
+              />
+            )}
+          </Field>
+        );
+      })}
+      <Button type="submit" disabled={status === 'sending'} arrow={status !== 'sending'} className="mt-2">
+        {status === 'sending' ? 'Sending…' : 'Send project brief'}
+      </Button>
       {status === 'error' && (
         <p className="text-accent text-sm">
-          Something went wrong. Email us at {fallbackEmail || 'hello@eryxinnovationslab.com'} instead.
+          Something went wrong. Email us at {fallbackEmail || 'shubham@eryxinnovationslab.com'} instead.
         </p>
       )}
     </form>

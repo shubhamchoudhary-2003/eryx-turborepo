@@ -1,6 +1,6 @@
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
-import { WFImage, WFLines } from '@/components/Wireframe';
+import { TeamList, type TeamMember } from '@/components/blocks/TeamGrid';
 import { sanityFetch } from '@/sanity/client';
 import { teamMembersQuery } from '@/sanity/queries';
 import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
@@ -14,13 +14,13 @@ export const metadata = buildMetadata({
 });
 
 export default async function AboutPage() {
-  const team = await sanityFetch<any[]>({ query: teamMembersQuery });
+  const team = await sanityFetch<TeamMember[]>({ query: teamMembersQuery });
 
   const stats: { v: string; l: string }[] = [
-    { v: '80+', l: 'shipped projects' },
-    { v: String(team.length), l: 'team members' },
-    { v: '5 yrs', l: 'since 2021' },
-    { v: '24h', l: 'avg reply time' },
+    { v: '80+', l: 'Shipped projects' },
+    { v: String(team.length), l: 'Team members' },
+    { v: '5 yrs', l: 'Building since 2021' },
+    { v: '24h', l: 'Average reply time' },
   ];
 
   return (
@@ -39,60 +39,42 @@ export default async function AboutPage() {
         })}
       />
       <main>
-        {/* HEADER — eyebrow + plain handwritten headline + WFLines (no sticky note, no italic, no underline) */}
-        <header className="pt-12 pb-10">
+        <header className="section-y-sm">
           <div className="shell">
-            <div className="t-eyebrow">[ ABOUT ]</div>
-            <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
+            <div className="t-eyebrow">
+              <span className="text-muted-2">04 / </span>
+              <span className="text-ink">About</span>
+            </div>
+            <h1 className="t-h1 m-0 mt-4 max-w-[18ch]">
               Engineers and designers who actually finish things.
             </h1>
-            <div className="max-w-[600px] mt-5">
-              <WFLines count={3} />
-            </div>
+            <p className="t-lead m-0 mt-6 max-w-[56ch]">{metadata.description}</p>
           </div>
         </header>
 
-        {/* STATS — top hairline, 4-col, handwritten numbers */}
-        <section >
-          <div className="shell py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((s, i) => (
-              <div key={i}>
-                <div
-                  className="font-hand leading-none"
-                  style={{ fontSize: 'clamp(36px, 4vw, 44px)', fontWeight: 700 }}
-                >
+        <section aria-label="Studio in numbers" className="shell">
+          <dl className="m-0 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.l} className="bg-paper p-5 sm:p-8">
+                <dt className="t-meta">{s.l}</dt>
+                <dd className="m-0 mt-3 font-display text-[clamp(36px,4vw,56px)] font-bold leading-none tracking-[-0.03em]">
                   {s.v}
-                </div>
-                <div className="font-mono-brand text-[11px] tracking-[0.04em] text-muted mt-3">
-                  {s.l}
-                </div>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
-        {/* TEAM — left-aligned eyebrow, 4-col grid, WFImage portraits */}
-        <section className="pt-8 pb-14">
+        <section className="section-y">
           <div className="shell">
-            <div className="t-eyebrow mb-4">
-              [ TEAM / {team.length} ]
+            <div className="mb-10">
+              <div className="t-eyebrow">
+                <span className="text-muted-2">Team / </span>
+                <span className="text-ink">{team.length} people</span>
+              </div>
+              <h2 className="t-h2 m-0 mt-4">The people you will work with</h2>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {team.map((m: any) => (
-                <div key={m._id}>
-                  <WFImage height={180} caption="[ portrait ]" image={m.avatar} />
-                  <div
-                    className="font-hand mt-2 leading-tight"
-                    style={{ fontSize: 16, fontWeight: 700 }}
-                  >
-                    {m.name}
-                  </div>
-                  <div className="font-mono-brand text-[10.5px] tracking-[0.04em] text-muted mt-0.5">
-                    {m.role}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <TeamList members={team} />
           </div>
         </section>
       </main>

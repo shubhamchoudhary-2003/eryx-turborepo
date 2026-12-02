@@ -1,3 +1,4 @@
+import { Badge, ButtonLink } from '../ui';
 import { SectionHeading } from './shared';
 
 export function PricingTableBlock(props: any) {
@@ -7,70 +8,69 @@ export function PricingTableBlock(props: any) {
       <div className="shell">
         <SectionHeading num={eyebrowNum} label={eyebrowLabel} heading={heading} intro={intro} />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-3">
           {plans.map((p: any, i: number) => {
             const featured = Boolean(p.featured);
             return (
-              <div
+              <li
                 key={p._id || i}
-                className={`p-7 flex flex-col min-h-[340px] transition-shadow ${
+                className={`flex flex-col p-6 sm:p-8 ${
                   featured
-                    ? 'bg-ink text-on-ink border border-solid border-ink shadow-[var(--shadow-card-hover)]'
-                    : 'border border-rule hover:border-ink hover:bg-card hover:shadow-[var(--shadow-card)]'
+                    ? 'bg-ink text-on-ink'
+                    : 'border border-line bg-card transition-colors hover:border-ink'
                 }`}
               >
-                <div className={`t-meta ${featured ? 'text-on-ink-dim' : ''}`}>
-                  TIER_{String(i + 1).padStart(2, '0')}
-                  {featured && <span className="text-accent-light ml-2">★ POPULAR</span>}
+                <div className="flex items-center justify-between gap-3">
+                  <span className={`t-meta ${featured ? 'text-on-ink-dim' : ''}`}>
+                    Tier {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {featured && <Badge tone="red">Most popular</Badge>}
                 </div>
 
-                <div className="font-hand text-[30px] leading-[1.1] font-bold mt-4">{p.title}</div>
-                <div className="font-display text-[26px] leading-none mt-2.5">{p.price}</div>
-
+                <h3 className="t-h3 m-0 mt-6">{p.title}</h3>
+                <p className="m-0 mt-3 font-display text-[clamp(32px,3.2vw,44px)] font-bold leading-none tracking-[-0.03em]">
+                  {p.price}
+                </p>
                 {(p.subtitle || p.priceNote) && (
-                  <div
-                    className={`font-mono-brand text-[11px] tracking-[0.05em] mt-2 ${
-                      featured ? 'text-on-ink-dim' : 'text-muted'
-                    }`}
-                  >
+                  <p className={`m-0 mt-3 text-[15px] ${featured ? 'text-on-ink-soft' : 'text-muted'}`}>
                     {p.subtitle || p.priceNote}
-                  </div>
+                  </p>
                 )}
 
-                <div
-                  className={`my-6 border-t ${
-                    featured ? 'border-[color:var(--color-line-on-ink)]' : 'border-rule'
+                <ul
+                  className={`m-0 mt-8 flex list-none flex-col gap-3 border-t p-0 pt-6 ${
+                    featured ? 'border-line-on-ink' : 'border-line'
                   }`}
-                />
-
-                <ul className="list-none p-0 m-0 flex flex-col gap-2.5">
+                >
                   {(p.features || []).map((f: any, j: number) => (
                     <li
                       key={f._key || j}
-                      className={`font-mono-brand text-[11.5px] leading-[1.5] flex gap-2.5 ${
+                      className={`flex gap-3 text-[15px] leading-[1.5] ${
                         featured ? 'text-on-ink-soft' : 'text-ink-soft'
                       }`}
                     >
-                      <span className={featured ? 'text-accent-light' : 'text-accent'}>+</span>
+                      <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 bg-accent" />
                       {f.label}
                     </li>
                   ))}
                 </ul>
 
                 {p.cta?.label && (
-                  <a
-                    href={p.cta.href || '/contact'}
-                    className={`mt-auto pt-6 t-meta no-underline inline-flex items-center gap-2 hover:gap-3 transition-all ${
-                      featured ? 'text-on-ink hover:text-accent-light' : 'text-ink hover:text-accent'
-                    }`}
-                  >
-                    {p.cta.label.toUpperCase()} <span aria-hidden>→</span>
-                  </a>
+                  <div className="mt-auto pt-8">
+                    <ButtonLink
+                      href={p.cta.href || '/contact'}
+                      variant={featured ? 'on-ink' : 'secondary'}
+                      arrow
+                      className="w-full"
+                    >
+                      {p.cta.label}
+                    </ButtonLink>
+                  </div>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
     </section>
   );

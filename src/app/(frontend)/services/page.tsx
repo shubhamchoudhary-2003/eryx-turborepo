@@ -33,7 +33,7 @@ export default async function ServicesPage() {
         <header className="pt-12 pb-10" >
           <div className="shell relative">
             <div className="t-eyebrow">
-              [ SERVICES ]
+              SERVICES
             </div>
             <h1 className="t-h1 m-0 mt-3 max-w-[18ch]">
               Six things we do exceptionally well.

@@ -42,7 +42,7 @@ export default async function TagArchive({ params }: { params: Promise<{ slug: s
 
   return (
     <ArchiveLayout
-      eyebrow={`[ TAG / ${(tag.title || '').toUpperCase()} ]`}
+      eyebrow={`TAG / ${(tag.title || '').toUpperCase()}`}
       heading={title}
       intro={describe(tag)}
       posts={posts}

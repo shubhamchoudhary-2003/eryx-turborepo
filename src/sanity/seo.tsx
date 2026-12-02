@@ -150,7 +150,7 @@ export function organizationJsonLd(settings?: {
   contactEmail?: string;
   socials?: { label?: string; url?: string }[];
 }) {
-  const email = settings?.contactEmail || 'hello@eryxinnovationslab.com';
+  const email = settings?.contactEmail || 'shubham@eryxinnovationslab.com';
   return {
     '@type': ['Organization', 'ProfessionalService'],
     '@id': ORG_ID,
