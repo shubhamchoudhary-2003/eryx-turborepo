@@ -1,6 +1,6 @@
 import { SectionHeading } from './shared';
 
-const STEP_COLORS = ['bg-r', 'bg-g', 'bg-b', 'bg-ink'];
+const STEP_COLORS = ['bg-red', 'bg-green', 'bg-blue', 'bg-ink'];
 
 export function ProcessStepsBlock(props: any) {
   const { eyebrowNum = '03', eyebrowLabel = 'Process', heading = 'How we ship', steps } = props;

@@ -42,7 +42,7 @@ export function PostFaq({ items }: { items: FaqItem[] }) {
   if (!valid.length) return null;
 
   return (
-    <section className="mt-16 pt-12 border-t-[1.5px] border-dashed border-rule" id="faq">
+    <section className="mt-16 pt-12 border-t border-rule" id="faq">
       <h2 className="t-h2 mt-0 mb-6">Frequently asked questions</h2>
       <div className="flex flex-col">
         {valid.map((item, i) => (
@@ -50,7 +50,7 @@ export function PostFaq({ items }: { items: FaqItem[] }) {
           // collapsed for readers.
           <details
             key={item._key || i}
-            className="group border-b-[1.5px] border-dashed border-rule py-5"
+            className="group border-b border-rule py-5"
           >
             <summary className="cursor-pointer list-none flex items-start gap-3 font-medium text-[17px] leading-[1.5] marker:hidden">
               <span className="text-accent font-mono-brand text-[13px] mt-1 shrink-0" aria-hidden>
@@ -70,7 +70,7 @@ export function RelatedPosts({ posts }: { posts: PostCard[] }) {
   if (!posts.length) return null;
 
   return (
-    <section className="mt-20 pt-12 border-t-[1.5px] border-dashed border-rule">
+    <section className="mt-20 pt-12 border-t border-rule">
       <div className="t-eyebrow mb-6">[ Keep reading ]</div>
       <PostGrid posts={posts} priorityCount={0} className="md:grid-cols-3" />
     </section>

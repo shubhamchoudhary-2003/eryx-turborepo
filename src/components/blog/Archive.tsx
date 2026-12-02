@@ -80,14 +80,14 @@ export type Taxon = { _id: string; title?: string; slug?: string; count?: number
  */
 export function CategoryPills({ categories, active }: { categories: Taxon[]; active?: string }) {
   const pill = (isActive: boolean) =>
-    `font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 rounded-full no-underline ${
+    `font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 no-underline ${
       isActive ? 'bg-ink text-paper' : 'text-ink hover:border-ink'
     }`;
-  const dashed = { border: '1.5px dashed var(--color-rule)' } as const;
+  const hairline = { border: '1px solid var(--color-line)' } as const;
 
   return (
     <nav className="shell pt-6 pb-2 flex flex-wrap gap-2" aria-label="Post categories">
-      <Link href="/blog" className={pill(!active)} style={active ? dashed : undefined}>
+      <Link href="/blog" className={pill(!active)} style={active ? hairline : undefined}>
         All
       </Link>
       {categories.map((c) => {
@@ -97,7 +97,7 @@ export function CategoryPills({ categories, active }: { categories: Taxon[]; act
             key={c._id}
             href={`/blog/category/${c.slug}`}
             className={pill(isActive)}
-            style={isActive ? undefined : dashed}
+            style={isActive ? undefined : hairline}
           >
             {c.title}
             {typeof c.count === 'number' && (
@@ -131,10 +131,10 @@ export function Pagination({
   );
 
   const cls = (isActive: boolean) =>
-    `font-mono-brand text-[12px] px-3 py-2 rounded-[3px] no-underline min-w-[38px] text-center ${
+    `font-mono-brand text-[12px] px-3 py-2 no-underline min-w-[38px] text-center ${
       isActive ? 'bg-ink text-paper' : 'text-ink hover:text-accent'
     }`;
-  const dashed = { border: '1.5px dashed var(--color-rule)' } as const;
+  const hairline = { border: '1px solid var(--color-line)' } as const;
 
   return (
     <nav
@@ -143,7 +143,7 @@ export function Pagination({
       role="navigation"
     >
       {page > 1 && (
-        <Link href={hrefFor(page - 1)} className={cls(false)} style={dashed} rel="prev">
+        <Link href={hrefFor(page - 1)} className={cls(false)} style={hairline} rel="prev">
           ← Prev
         </Link>
       )}
@@ -157,7 +157,7 @@ export function Pagination({
           <Link
             href={hrefFor(n)}
             className={cls(n === page)}
-            style={n === page ? undefined : dashed}
+            style={n === page ? undefined : hairline}
             aria-current={n === page ? 'page' : undefined}
           >
             {n}
@@ -165,7 +165,7 @@ export function Pagination({
         </span>
       ))}
       {page < totalPages && (
-        <Link href={hrefFor(page + 1)} className={cls(false)} style={dashed} rel="next">
+        <Link href={hrefFor(page + 1)} className={cls(false)} style={hairline} rel="next">
           Next →
         </Link>
       )}

@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { BlockRenderer } from '@/components/BlockRenderer';
 import { sanityFetch } from '@/sanity/client';
 import { pageBySlugQuery, pageSlugsQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, faqFromBlocks, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 
@@ -30,6 +30,18 @@ export default async function CatchAllPage({ params }: { params: Promise<Params>
   return (
     <>
       <Nav active={slugStr} />
+      <JsonLd
+        data={webPageGraph({
+          title: page.seo?.metaTitle || page.title,
+          description: page.seo?.metaDescription || page.excerpt,
+          path: `/${slugStr}`,
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: page.title, path: `/${slugStr}` },
+          ],
+          faq: faqFromBlocks(page.layout),
+        })}
+      />
       <main>
         <BlockRenderer blocks={page.layout || []} />
       </main>

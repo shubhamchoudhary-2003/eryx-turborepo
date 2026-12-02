@@ -15,17 +15,14 @@ export async function Footer() {
   const email = settings?.contactEmail || 'shubham@eryxinnovationslab.com';
 
   return (
-    <footer className="bg-ink text-paper pt-28 pb-10">
+    <footer className="bg-ink text-paper pt-16 pb-8 sm:pt-28 sm:pb-10">
       <div className="shell">
-        <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-14">
+        <div className="grid grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-8 gap-y-12 md:gap-14">
           {/* LEFT — mark + wordmark + address */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <BrandMark size={36} />
-            <div
-              className="font-display text-[clamp(80px,9vw,120px)] leading-[0.9] mt-7"
-              style={{ letterSpacing: '-0.01em' }}
-            >
-              Eryx<span style={{ color: '#E63946' }}>.</span>
+            <div className="font-display text-[clamp(64px,9vw,128px)] leading-[0.9] mt-7">
+              Eryx<span className="text-accent-light">.</span>
             </div>
             <div className="font-mono-brand text-[11px] tracking-[0.06em] uppercase text-paper/55 mt-10 leading-[2]">
               Eryx Innovations Lab<br />
@@ -44,7 +41,7 @@ export async function Footer() {
           {/* COLUMNS */}
           {columns.map((col: any, i: number) => (
             <div key={i} className="md:pt-2">
-              <div className="font-mono-brand text-[11px] tracking-[0.08em] uppercase text-paper/55 mb-7">
+              <div className="font-mono-brand text-[11px] tracking-[0.18em] uppercase text-paper/55 mb-7">
                 {col.title}
               </div>
               <ul className="list-none p-0 m-0 flex flex-col gap-4">
@@ -54,7 +51,7 @@ export async function Footer() {
                       href={l.href}
                       className="font-mono-brand text-[13px] tracking-[0.02em] text-paper no-underline inline-flex items-center gap-3 hover:opacity-80"
                     >
-                      <span style={{ color: '#E63946' }}>→</span>
+                      <span className="text-accent-light">→</span>
                       <span>{l.label}</span>
                     </Link>
                   </li>
@@ -65,7 +62,7 @@ export async function Footer() {
         </div>
 
         {/* Bottom rule + meta row */}
-        <div className="mt-24 pt-6 border-t border-paper/15 flex flex-wrap justify-between gap-4 font-mono-brand text-[11px] tracking-[0.08em] uppercase text-paper/45">
+        <div className="mt-16 sm:mt-24 pt-6 border-t border-paper/15 flex flex-wrap justify-between gap-4 font-mono-brand text-[11px] tracking-[0.08em] uppercase text-paper/45">
           <span>{copyright}</span>
           <span>Built in Faridabad · Shipped worldwide</span>
         </div>

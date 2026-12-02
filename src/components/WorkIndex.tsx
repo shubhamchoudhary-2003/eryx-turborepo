@@ -33,10 +33,10 @@ export function WorkIndex({ items }: { items: any[] }) {
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(f)}
-              className={`font-mono-brand text-[11px] font-semibold tracking-[0.09em] uppercase px-3.5 py-2 rounded-full transition-colors ${
+              className={`font-mono-brand text-[11px] font-semibold tracking-[0.09em] uppercase px-3.5 py-2 transition-colors ${
                 active
-                  ? 'bg-ink text-paper border-[1.5px] border-solid border-ink'
-                  : 'border-[1.5px] border-dashed border-rule text-ink-soft hover:border-ink hover:text-ink'
+                  ? 'bg-ink text-paper border border-solid border-ink'
+                  : 'border border-rule text-ink-soft hover:border-ink hover:text-ink'
               }`}
             >
               {f}

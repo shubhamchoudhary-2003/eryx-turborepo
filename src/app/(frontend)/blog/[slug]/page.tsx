@@ -69,7 +69,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <JsonLd data={postGraph(post, { wordCount: words, minutes })} />
       <Nav active="blog" />
       <main className="relative">
-        <div className="shell pt-8 pb-3 flex flex-wrap justify-between items-center gap-3 border-b border-dashed border-[var(--color-rule)]/60">
+        <div className="shell pt-8 pb-3 flex flex-wrap justify-between items-center gap-3 border-b border-[var(--color-rule)]/60">
           <Breadcrumbs
             items={[
               { name: 'Home', href: '/' },
@@ -128,14 +128,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             <PostFaq items={post.faq || []} />
 
             {post.tags?.length > 0 && (
-              <div className="mt-14 pt-8 border-t-[1.5px] border-dashed border-rule flex flex-wrap items-center gap-2">
+              <div className="mt-14 pt-8 border-t border-rule flex flex-wrap items-center gap-2">
                 <span className="t-meta mr-1">TAGGED</span>
                 {post.tags.map((t: any) => (
                   <Link
                     key={t._id}
                     href={`/blog/tag/${t.slug}`}
-                    className="font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 rounded-full no-underline text-ink hover:text-accent"
-                    style={{ border: '1.5px dashed var(--color-rule)' }}
+                    className="font-mono-brand text-[11px] tracking-[0.08em] uppercase px-3 py-1.5 no-underline text-ink hover:text-accent"
+                    style={{ border: '1px solid var(--color-line)' }}
                   >
                     {t.title}
                   </Link>

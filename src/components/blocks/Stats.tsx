@@ -9,7 +9,7 @@ export function StatsBlock(props: any) {
       <SectionHeading num={eyebrowNum} label={eyebrowLabel} heading={heading} onInk={onInk} />
       <div
         className="grid gap-x-10 gap-y-12 grid-cols-2"
-        style={{ gridTemplateColumns: `repeat(auto-fit, minmax(180px, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(auto-fit, minmax(140px, 1fr))` }}
       >
         {items.map((s: any, i: number) => (
           <div key={s._key || i}>

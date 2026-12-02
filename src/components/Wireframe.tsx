@@ -8,7 +8,7 @@ import { imageDimensions, urlFor } from '@/sanity/image';
  * so these are tokenised rather than carrying their own hex values.
  *
  * `WFImage` now renders a real Sanity asset when one is set and falls back to
- * the dashed placeholder when it is not.
+ * the placeholder when it is not.
  */
 
 export function WFBox({
@@ -32,10 +32,9 @@ export function WFBox({
 }) {
   return (
     <div
-      className={`${dark ? 'border-[1.5px] border-solid border-ink' : 'rule'} ${className || ''}`}
+      className={`${dark ? 'border border-solid border-ink' : 'rule'} ${className || ''}`}
       style={{
         position: 'relative',
-        borderRadius: 3,
         background: solid ? 'var(--color-ink)' : accent || 'transparent',
         color: solid ? 'var(--color-paper)' : 'var(--color-ink)',
         padding: dense ? '6px 8px' : '10px 12px',
@@ -71,8 +70,7 @@ export function WFLines({
           style={{
             height: 6,
             width: i === count - 1 ? '58%' : width,
-            background: `repeating-linear-gradient(90deg, rgb(95 88 73 / ${opacity}) 0 8px, transparent 8px 12px)`,
-            borderRadius: 2,
+            background: `repeating-linear-gradient(90deg, rgb(15 26 58 / ${opacity}) 0 8px, transparent 8px 12px)`,
           }}
         />
       ))}
@@ -88,7 +86,7 @@ export type SanityImageValue = {
 
 /**
  * An image slot. Pass `image` and it renders the asset; leave it empty and the
- * dashed sketch placeholder takes its place, which is a valid finished state
+ * sketch placeholder takes its place, which is a valid finished state
  * here rather than a bug.
  */
 export function WFImage({
@@ -124,8 +122,7 @@ export function WFImage({
           width,
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: 3,
-          border: `1.5px solid ${onInk ? 'var(--color-line-on-ink)' : 'var(--color-line)'}`,
+          border: `1px solid ${onInk ? 'var(--color-line-on-ink)' : 'var(--color-line)'}`,
           background: 'var(--color-paper-2)',
           ...style,
         }}
@@ -149,11 +146,10 @@ export function WFImage({
       style={{
         height,
         width,
-        border: `1.5px dashed ${ruleColor}`,
-        borderRadius: 3,
+        border: `1px solid ${ruleColor}`,
         background: onInk
-          ? 'repeating-linear-gradient(135deg, rgb(247 244 237 / .05) 0 6px, transparent 6px 14px)'
-          : 'repeating-linear-gradient(135deg, rgb(95 88 73 / .09) 0 6px, transparent 6px 14px)',
+          ? 'repeating-linear-gradient(135deg, rgb(246 247 251 / .05) 0 6px, transparent 6px 14px)'
+          : 'repeating-linear-gradient(135deg, rgb(15 26 58 / .05) 0 6px, transparent 6px 14px)',
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
@@ -211,7 +207,6 @@ export function WFNote({
         boxShadow: 'var(--shadow-note)',
         transform: `rotate(${rot}deg)`,
         border: '1px solid var(--color-note-edge)',
-        borderRadius: 2,
         ...style,
       }}
     >

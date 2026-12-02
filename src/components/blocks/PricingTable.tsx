@@ -13,10 +13,10 @@ export function PricingTableBlock(props: any) {
             return (
               <div
                 key={p._id || i}
-                className={`p-7 flex flex-col min-h-[340px] rounded-[3px] transition-shadow ${
+                className={`p-7 flex flex-col min-h-[340px] transition-shadow ${
                   featured
-                    ? 'bg-ink text-on-ink border-[1.5px] border-solid border-ink shadow-[var(--shadow-card-hover)]'
-                    : 'border-[1.5px] border-dashed border-rule hover:border-ink hover:bg-card hover:shadow-[var(--shadow-card)]'
+                    ? 'bg-ink text-on-ink border border-solid border-ink shadow-[var(--shadow-card-hover)]'
+                    : 'border border-rule hover:border-ink hover:bg-card hover:shadow-[var(--shadow-card)]'
                 }`}
               >
                 <div className={`t-meta ${featured ? 'text-on-ink-dim' : ''}`}>
@@ -38,7 +38,7 @@ export function PricingTableBlock(props: any) {
                 )}
 
                 <div
-                  className={`my-6 border-t border-dashed ${
+                  className={`my-6 border-t ${
                     featured ? 'border-[color:var(--color-line-on-ink)]' : 'border-rule'
                   }`}
                 />

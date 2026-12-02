@@ -61,7 +61,7 @@ export function Keybinds() {
         </div>
       )}
       {showHelp && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-6" onClick={() => setShowHelp(false)}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-6" onClick={() => setShowHelp(false)}>
           <div className="bg-paper border border-line-strong p-10 max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
             <div className="text-mono-eyebrow mb-6">Keyboard shortcuts</div>
             <div className="font-display text-4xl mb-6">Move fast.</div>

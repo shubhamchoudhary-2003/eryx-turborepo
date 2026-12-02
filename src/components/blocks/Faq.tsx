@@ -17,9 +17,9 @@ export function FaqBlock(props: any) {
         {items.map((item: any, i: number) => (
           <details
             key={item._key || i}
-            className={`group border-t-[1.5px] border-dashed ${
+            className={`group border-t ${
               onInk ? 'border-[color:var(--color-line-on-ink)]' : 'border-rule'
-            } ${i === items.length - 1 ? 'border-b-[1.5px]' : ''}`}
+            } ${i === items.length - 1 ? 'border-b' : ''}`}
           >
             <summary className="flex items-start gap-5 py-6 cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden">
               <span className={`t-meta mt-1.5 shrink-0 ${onInk ? 'text-on-ink-dim' : ''}`}>

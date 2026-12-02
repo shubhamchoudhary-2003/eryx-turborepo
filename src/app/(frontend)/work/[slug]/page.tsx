@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { WFImage, WFLines, WFNote } from '@/components/Wireframe';
 import { sanityFetch } from '@/sanity/client';
 import { caseStudyBySlugQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, caseStudyGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 
@@ -38,9 +38,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   return (
     <>
       <Nav active="work" />
+      <JsonLd data={caseStudyGraph(cs)} />
       <main className="relative">
         {/* Top eyebrow strip with back link */}
-        <div className="shell pt-8 pb-2 flex justify-between items-center t-meta border-b border-dashed border-[var(--color-rule)]/60">
+        <div className="shell pt-8 pb-2 flex justify-between items-center t-meta border-b border-[var(--color-rule)]/60">
           <span>CASE_01 · {cs.category || 'CASE STUDY'}</span>
           <Link href="/work" className="text-muted no-underline hover:text-ink">
             ← BACK TO WORK
@@ -65,8 +66,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </div>
         </header>
 
-        {/* 5-col meta strip with dashed borders top + bottom */}
-        <section className="border-t border-b border-dashed border-[var(--color-rule)]/60">
+        {/* 5-col meta strip with hairlines top + bottom */}
+        <section className="border-t border-b border-[var(--color-rule)]/60">
           <div
             className="shell py-6 grid gap-8"
             style={{ gridTemplateColumns: `repeat(${metaCells.length}, minmax(0, 1fr))` }}
@@ -105,10 +106,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         {cs.metrics?.length > 0 && (
           <section className="bg-ink text-paper">
             <div
-              className="shell py-10 grid gap-8"
-              style={{
-                gridTemplateColumns: `repeat(${Math.min(cs.metrics.length, 4)}, minmax(0,1fr))`,
-              }}
+              className="shell py-10 grid gap-8 grid-cols-2 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+              style={{ '--cols': Math.min(cs.metrics.length, 4) } as React.CSSProperties}
             >
               {cs.metrics.map((m: any, i: number) => (
                 <div key={i}>

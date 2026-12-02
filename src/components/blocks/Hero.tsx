@@ -70,11 +70,11 @@ export function HeroBlock(props: any) {
           aria-hidden
         >
           <div />
-          <div className="bg-r rounded-[2px]" />
-          <div className="bg-g rounded-[2px]" />
+          <div className="bg-red" />
+          <div className="bg-green" />
           <div />
           <div />
-          <div className="bg-b rounded-[2px]" />
+          <div className="bg-blue" />
         </div>
       </div>
     </section>

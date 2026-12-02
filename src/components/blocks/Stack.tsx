@@ -16,7 +16,7 @@ export function StackBlock(props: any) {
           {list.map((t, i) => (
             <span
               key={i}
-              className="px-4 py-2 font-mono-brand text-[12px] font-medium text-ink-soft border-[1.5px] border-dashed border-rule rounded-full hover:border-ink hover:text-ink transition-colors"
+              className="px-4 py-2 font-mono-brand text-[12px] font-medium text-ink-soft border border-rule hover:border-ink hover:text-ink transition-colors"
             >
               {t}
             </span>

@@ -4,7 +4,7 @@ import { WorkIndex } from '@/components/WorkIndex';
 import { WFNote } from '@/components/Wireframe';
 import { sanityFetch } from '@/sanity/client';
 import { caseStudiesQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 export const metadata = buildMetadata({
@@ -18,6 +18,18 @@ export default async function WorkIndexPage() {
   return (
     <>
       <Nav active="work" />
+      <JsonLd
+        data={webPageGraph({
+          type: 'CollectionPage',
+          title: 'Work',
+          description: metadata.description ?? undefined,
+          path: '/work',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Work', path: '/work' },
+          ],
+        })}
+      />
       <main className="relative">
         <header className="pt-12 pb-6">
           <div className="shell relative">

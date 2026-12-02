@@ -38,7 +38,7 @@ export function WorkGridBlock(props: any) {
               {featured.title}
             </div>
             {featured.summary && (
-              <p className="t-small text-on-ink-soft mt-2 max-w-xl">{featured.summary}</p>
+              <p className="text-[13.5px] leading-[1.6] text-on-ink-soft mt-2 max-w-xl">{featured.summary}</p>
             )}
             {featured.metrics?.length > 0 && (
               <div className="flex gap-x-12 gap-y-6 mt-auto pt-8 flex-wrap">
@@ -60,7 +60,7 @@ export function WorkGridBlock(props: any) {
                 href={`/work/${cs.slug}`}
                 className="group rule-on-ink p-5 flex gap-5 text-on-ink no-underline min-h-[210px] hover:border-[color:var(--color-paper)] transition-colors"
               >
-                <div style={{ width: 140, flexShrink: 0 }}>
+                <div className="w-[96px] shrink-0 sm:w-[140px]">
                   <WFImage height="100%" caption="[ shot ]" image={cs.cover} onInk />
                 </div>
                 <div className="flex flex-col flex-1 min-w-0">

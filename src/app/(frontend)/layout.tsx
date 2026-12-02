@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { Keybinds } from '@/components/Keybinds';
@@ -14,6 +14,11 @@ import {
   organizationJsonLd,
   websiteJsonLd,
 } from '@/sanity/seo';
+
+export const viewport: Viewport = {
+  themeColor: '#f6f7fb',
+  colorScheme: 'light',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -70,7 +75,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         {/* The two site-wide entities every other page's graph refers to by @id. */}

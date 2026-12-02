@@ -11,7 +11,7 @@ export function TrustedByBlock(props: any) {
           {list.map((l: any, i: number) => (
             <div
               key={l._key || i}
-              className="flex items-center justify-center font-mono-brand text-[11px] font-medium text-muted flex-shrink-0 h-[32px] w-[108px] border-[1.5px] border-dashed border-rule rounded-[3px] hover:border-ink hover:text-ink transition-colors"
+              className="flex items-center justify-center font-mono-brand text-[11px] font-medium text-muted flex-shrink-0 h-[32px] w-[108px] border border-rule hover:border-ink hover:text-ink transition-colors"
             >
               {l.label}
             </div>

@@ -1,7 +1,7 @@
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFLines } from '@/components/Wireframe';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
 
 export const metadata = buildMetadata({
   title: 'Careers',
@@ -17,6 +17,18 @@ export default function CareersPage() {
   return (
     <>
       <Nav active="careers" />
+      <JsonLd
+        data={webPageGraph({
+          type: 'WebPage',
+          title: 'Careers',
+          description: metadata.description ?? undefined,
+          path: '/careers',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Careers', path: '/careers' },
+          ],
+        })}
+      />
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
@@ -51,7 +63,7 @@ export default function CareersPage() {
                 <article
                   key={r.number}
                   className="grid grid-cols-1 md:grid-cols-[120px_1fr_1fr_120px] gap-8 py-8 items-start"
-                  style={i === 0 ? undefined : { borderTop: '1.5px dashed var(--color-rule)' }}
+                  style={i === 0 ? undefined : { borderTop: '1px solid var(--color-line)' }}
                 >
                   <div className="t-eyebrow">
                     ROLE_{r.number}

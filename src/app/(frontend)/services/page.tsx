@@ -3,12 +3,13 @@ import { Footer } from '@/components/Footer';
 import { WFImage, WFLines, WFNote } from '@/components/Wireframe';
 import { sanityFetch } from '@/sanity/client';
 import { servicesQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, serviceCatalogJsonLd, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 export const metadata = buildMetadata({
-  title: 'Services',
-  description: 'E-commerce, web applications, AI systems, admin & CMS, plugins and design systems.',
+  title: 'Medusa Development & Headless Commerce Services',
+  description:
+    'Medusa (MedusaJS) development, Shopify-to-Medusa migrations, headless commerce, web applications, AI systems, admin & CMS, plugins and design systems.',
   path: '/services',
 });
 
@@ -17,6 +18,17 @@ export default async function ServicesPage() {
   return (
     <>
       <Nav active="services" />
+      <JsonLd
+        data={webPageGraph({
+          title: 'Medusa Development & Headless Commerce Services',
+          path: '/services',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+          ],
+          extra: [serviceCatalogJsonLd(services)],
+        })}
+      />
       <main className="relative">
         <header className="pt-12 pb-10" >
           <div className="shell relative">
@@ -48,7 +60,7 @@ export default async function ServicesPage() {
                 id={s.slug}
                 key={s._id}
                 className={`grid grid-cols-1 md:grid-cols-[120px_1fr_240px_220px] gap-8 py-10 items-start ${
-                  i === 0 ? '' : 'border-t border-dashed border-[var(--color-rule)]/60'
+                  i === 0 ? '' : 'border-t border-[var(--color-rule)]/60'
                 }`}
               >
                 <div className="t-meta">

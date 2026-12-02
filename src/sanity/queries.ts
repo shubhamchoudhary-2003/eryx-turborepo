@@ -280,6 +280,8 @@ export const caseStudiesQuery = groq`
 export const caseStudyBySlugQuery = groq`
   *[_type == "caseStudy" && slug.current == $slug][0]{
     ${caseStudyCard},
+    _createdAt,
+    _updatedAt,
     url,
     scope,
     timeline,

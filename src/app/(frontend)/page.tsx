@@ -3,7 +3,7 @@ import { Footer } from '@/components/Footer';
 import { BlockRenderer } from '@/components/BlockRenderer';
 import { sanityFetch } from '@/sanity/client';
 import { pageBySlugQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, faqFromBlocks, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 
@@ -18,6 +18,16 @@ export default async function HomePage() {
   return (
     <>
       <Nav active="home" />
+      {page && (
+        <JsonLd
+          data={webPageGraph({
+            title: page.seo?.metaTitle || page.title,
+            description: page.seo?.metaDescription || page.excerpt,
+            path: '/',
+            faq: faqFromBlocks(page.layout),
+          })}
+        />
+      )}
       <main>{page ? <BlockRenderer blocks={page.layout || []} /> : <NoHomePage />}</main>
       <Footer />
     </>

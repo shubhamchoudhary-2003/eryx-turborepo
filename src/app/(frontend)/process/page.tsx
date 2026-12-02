@@ -1,7 +1,7 @@
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { WFLines } from '@/components/Wireframe';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
 
 export const metadata = buildMetadata({
   title: 'Process',
@@ -20,6 +20,18 @@ export default function ProcessPage() {
   return (
     <>
       <Nav active="process" />
+      <JsonLd
+        data={webPageGraph({
+          type: 'WebPage',
+          title: 'Process',
+          description: metadata.description ?? undefined,
+          path: '/process',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Process', path: '/process' },
+          ],
+        })}
+      />
       <main>
         <header className="pt-12 pb-10">
           <div className="shell">
@@ -39,7 +51,7 @@ export default function ProcessPage() {
               <article
                 key={s.n}
                 className={`grid grid-cols-1 md:grid-cols-[120px_1fr_1.4fr] gap-10 py-10 items-start`}
-                style={i === 0 ? undefined : { borderTop: '1.5px dashed var(--color-rule)' }}
+                style={i === 0 ? undefined : { borderTop: '1px solid var(--color-line)' }}
               >
                 <div className="t-eyebrow">
                   PHASE_{s.n}

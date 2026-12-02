@@ -68,7 +68,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   if (status === 'sent') {
     return (
       <div
-        className="p-10 rule"
+        className="p-6 sm:p-10 rule"
       >
         <div className="font-display text-[36px] leading-tight mb-3">Got it.</div>
         <p className="text-muted">We will reply within a business day. Check your inbox.</p>
@@ -77,17 +77,13 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   }
 
   const inputBase =
-    'w-full bg-transparent px-3 py-3 font-mono-brand text-[12px] focus:outline-none focus:border-ink';
-  const dashed: React.CSSProperties = {
-    border: '1.5px dashed var(--color-rule)',
-    borderRadius: 3,
-  };
+    'w-full bg-card border border-line px-4 py-3.5 font-mono-brand text-[16px] sm:text-[13px] transition-colors focus:outline-none focus:border-ink';
 
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
       {FIELDS.map((f) => (
         <label key={f.name} className="grid gap-2">
-          <span className="font-mono-brand text-[10.5px] tracking-[0.08em] uppercase text-muted">
+          <span className="font-mono-brand text-[11px] tracking-[0.18em] uppercase text-muted">
             ↳ {f.label}
             {f.required && <span className="text-accent ml-1">*</span>}
           </span>
@@ -97,10 +93,9 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
               required={f.required}
               rows={5}
               className={inputBase}
-              style={dashed}
             />
           ) : f.type === 'select' ? (
-            <select name={f.name} required={f.required} className={inputBase} style={dashed}>
+            <select name={f.name} required={f.required} className={inputBase}>
               <option value="">Select…</option>
               {(f.options || []).map((o) => (
                 <option key={o.value} value={o.value}>
@@ -114,7 +109,6 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
               name={f.name}
               required={f.required}
               className={inputBase}
-              style={dashed}
             />
           )}
         </label>
@@ -122,7 +116,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="bg-ink text-paper px-6 py-4 font-mono-brand text-[11px] uppercase tracking-[0.08em] mt-2 hover:bg-accent transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2"
+        className="btn btn-primary mt-2 cursor-pointer disabled:opacity-50"
       >
         {status === 'sending' ? 'Sending…' : 'SEND PROJECT BRIEF →'}
       </button>

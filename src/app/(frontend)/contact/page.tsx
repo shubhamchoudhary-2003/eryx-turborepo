@@ -3,7 +3,7 @@ import { Footer } from '@/components/Footer';
 import { ContactForm } from '@/components/ContactForm';
 import { sanityFetch } from '@/sanity/client';
 import { siteSettingsQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 export const metadata = buildMetadata({
@@ -19,6 +19,18 @@ export default async function ContactPage() {
   return (
     <>
       <Nav active="contact" />
+      <JsonLd
+        data={webPageGraph({
+          type: 'ContactPage',
+          title: 'Contact',
+          description: metadata.description ?? undefined,
+          path: '/contact',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Contact', path: '/contact' },
+          ],
+        })}
+      />
       <main>
         <div className="shell py-12 grid grid-cols-1 md:grid-cols-2 gap-16">
           {/* LEFT — eyebrow, headline, contact lines, social */}
@@ -59,7 +71,7 @@ export default async function ContactPage() {
             </div>
           </aside>
 
-          {/* RIGHT — dashed-bordered form */}
+          {/* RIGHT — bordered form */}
           <ContactForm fallbackEmail={email} />
         </div>
       </main>

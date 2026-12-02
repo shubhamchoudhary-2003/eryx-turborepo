@@ -3,12 +3,13 @@ import { Footer } from '@/components/Footer';
 import { WFImage, WFLines } from '@/components/Wireframe';
 import { sanityFetch } from '@/sanity/client';
 import { teamMembersQuery } from '@/sanity/queries';
-import { buildMetadata } from '@/sanity/seo';
+import { JsonLd, buildMetadata, webPageGraph } from '@/sanity/seo';
 
 export const revalidate = 60;
 export const metadata = buildMetadata({
   title: 'About',
-  description: 'A small studio of engineers and designers in Faridabad who actually finish things.',
+  description:
+    'A Faridabad studio of engineers and designers specialising in Medusa and headless commerce — and who actually finish things.',
   path: '/about',
 });
 
@@ -25,6 +26,18 @@ export default async function AboutPage() {
   return (
     <>
       <Nav active="about" />
+      <JsonLd
+        data={webPageGraph({
+          type: 'AboutPage',
+          title: 'About',
+          description: metadata.description ?? undefined,
+          path: '/about',
+          crumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'About', path: '/about' },
+          ],
+        })}
+      />
       <main>
         {/* HEADER — eyebrow + plain handwritten headline + WFLines (no sticky note, no italic, no underline) */}
         <header className="pt-12 pb-10">
@@ -39,7 +52,7 @@ export default async function AboutPage() {
           </div>
         </header>
 
-        {/* STATS — dashed top border, 4-col, handwritten numbers */}
+        {/* STATS — top hairline, 4-col, handwritten numbers */}
         <section >
           <div className="shell py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((s, i) => (

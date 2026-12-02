@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { toPlainText, type PortableTextBlock } from '@portabletext/react';
 
 import { urlFor } from './image';
 
@@ -7,7 +8,9 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:
 export const TWITTER_HANDLE = '@eryxlab';
 
 export const DEFAULT_DESCRIPTION =
-  'A small studio of engineers and designers building commerce and software that ships.';
+  'Medusa (MedusaJS) development studio — headless commerce on Medusa and Next.js, Shopify-to-Medusa migrations, and custom software that ships.';
+
+export const LOGO_URL = `${SITE_URL}/logo.png`;
 
 export const absoluteUrl = (path = '/') => new URL(path, SITE_URL).toString();
 
@@ -147,19 +150,24 @@ export function organizationJsonLd(settings?: {
   contactEmail?: string;
   socials?: { label?: string; url?: string }[];
 }) {
+  const email = settings?.contactEmail || 'hello@eryxinnovationslab.com';
   return {
-    '@type': 'Organization',
+    '@type': ['Organization', 'ProfessionalService'],
     '@id': ORG_ID,
     name: settings?.siteName || SITE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
-    email: settings?.contactEmail || 'hello@eryxinnovationslab.com',
-    logo: {
-      '@type': 'ImageObject',
-      url: ogImageUrl(SITE_NAME, DEFAULT_DESCRIPTION),
-      width: 1200,
-      height: 630,
+    email,
+    logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
+    image: LOGO_URL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email,
+      url: absoluteUrl('/contact'),
+      availableLanguage: ['en', 'hi'],
     },
+    areaServed: { '@type': 'Place', name: 'Worldwide' },
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'J 62',
@@ -168,10 +176,15 @@ export function organizationJsonLd(settings?: {
       addressCountry: 'IN',
     },
     knowsAbout: [
+      'Medusa',
       'MedusaJS',
+      'Medusa v2',
+      'Medusa development',
+      'Shopify to Medusa migration',
       'Headless commerce',
-      'Shopify migration',
+      'Composable commerce',
       'Next.js',
+      'Sanity CMS',
       'Ecommerce engineering',
     ],
     sameAs: (settings?.socials || []).map((s) => s.url).filter(Boolean),
@@ -380,6 +393,144 @@ export function serviceJsonLd({
   };
 }
 
+/** The WebPage node plus breadcrumbs, for pages with no more specific type. */
+export function webPageGraph({
+  title,
+  description,
+  path,
+  crumbs,
+  faq,
+  extra = [],
+  type = 'WebPage',
+}: {
+  type?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  title: string;
+  description?: string;
+  path: string;
+  crumbs?: Crumb[];
+  faq?: FaqEntry[];
+  extra?: Record<string, unknown>[];
+}) {
+  const url = absoluteUrl(path);
+  const answered = (faq || []).filter((i) => i.question && i.answer);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': type,
+        '@id': `${url}#webpage`,
+        url,
+        name: title,
+        description: description || DEFAULT_DESCRIPTION,
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': ORG_ID },
+        ...(crumbs?.length ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
+      },
+      ...(crumbs?.length ? [breadcrumbJsonLd(crumbs)] : []),
+      ...(answered.length ? [faqJsonLd(answered, path)] : []),
+      ...extra,
+    ],
+  };
+}
+
+type FaqBlockItem = { question?: string; answer?: PortableTextBlock[] | string };
+type PageBlock = { _type?: string; items?: FaqBlockItem[] };
+
+/** Question/answer pairs from every FAQ block on a page, as plain text. */
+export function faqFromBlocks(blocks: PageBlock[] | undefined): FaqEntry[] {
+  return (blocks || [])
+    .filter((b) => b._type === 'faq')
+    .flatMap((b) => b.items || [])
+    .map((i) => ({
+      question: i.question,
+      answer: typeof i.answer === 'string' ? i.answer : toPlainText(i.answer || []),
+    }));
+}
+
+export type ServiceForJsonLd = {
+  title?: string;
+  slug?: string;
+  tagline?: string;
+  description?: string;
+};
+
+/** The studio's services as an OfferCatalog on the organization. */
+export function serviceCatalogJsonLd(services: ServiceForJsonLd[]) {
+  return {
+    '@type': 'OfferCatalog',
+    '@id': `${absoluteUrl('/services')}#catalog`,
+    name: `${SITE_NAME} services`,
+    itemListElement: services
+      .filter((s) => s.title)
+      .map((s) => ({
+        '@type': 'Offer',
+        itemOffered: serviceJsonLd({
+          name: s.title || '',
+          description: s.description || s.tagline || '',
+          path: `/services${s.slug ? `#${s.slug}` : ''}`,
+          serviceType: s.title,
+        }),
+      })),
+  };
+}
+
+export type CaseStudyForJsonLd = {
+  title?: string;
+  slug?: string;
+  summary?: string;
+  client?: string;
+  year?: string | number;
+  category?: string;
+  cover?: { asset?: unknown; alt?: string } | null;
+  seo?: SeoDoc | null;
+  tags?: { label?: string }[];
+  _createdAt?: string;
+  _updatedAt?: string;
+};
+
+/** A case study as an Article about the work, credited to the studio. */
+export function caseStudyGraph(cs: CaseStudyForJsonLd) {
+  const path = `/work/${cs.slug}`;
+  const url = absoluteUrl(path);
+  const image = cs.seo?.metaImage?.asset
+    ? urlFor(cs.seo.metaImage as never).width(1200).height(630).url()
+    : cs.cover?.asset
+      ? urlFor(cs.cover as never).width(1200).height(630).url()
+      : ogImageUrl(cs.title || '', cs.summary);
+  const keywords = (cs.tags || []).map((t) => t.label).filter(Boolean);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: cs.title,
+        description: cs.seo?.metaDescription || cs.summary,
+        genre: 'Case study',
+        url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        image: [image],
+        ...(cs._createdAt ? { datePublished: cs._createdAt } : {}),
+        ...(cs._updatedAt ? { dateModified: cs._updatedAt } : {}),
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        author: { '@id': ORG_ID },
+        publisher: { '@id': ORG_ID },
+        ...(cs.category ? { articleSection: cs.category } : {}),
+        ...(keywords.length ? { keywords: keywords.join(', ') } : {}),
+        ...(cs.client ? { about: { '@type': 'Organization', name: cs.client } } : {}),
+      },
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Work', path: '/work' },
+        { name: cs.title || '', path },
+      ]),
+    ],
+  };
+}
+
 /** Renders a JSON-LD script tag. Bare nodes are wrapped in a context. */
 export function JsonLd({ data }: { data: unknown }) {
   const payload =
@@ -390,7 +541,7 @@ export function JsonLd({ data }: { data: unknown }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(payload).replace(/</g, '\\u003c') }}
     />
   );
 }

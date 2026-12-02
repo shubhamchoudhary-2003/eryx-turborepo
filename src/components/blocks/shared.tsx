@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { Background } from '@/sanity/backgrounds';
 
 /**
- * The `[ 01 / Services ]` eyebrow + headline pair that opens most sections.
+ * The `01 / Services` eyebrow + headline pair that opens most sections.
  * Centralised so every block shares one rhythm instead of each re-deriving it.
  */
 export function SectionHeading({
@@ -35,9 +35,9 @@ export function SectionHeading({
     >
       <div className={centered ? 'max-w-2xl' : ''}>
         {(num || label) && (
-          <div className={`t-eyebrow mb-3 ${onInk ? 'text-on-ink-dim' : ''}`}>
-            [ {num ? `${num} / ` : ''}
-            {label} ]
+          <div className={`t-eyebrow mb-4 ${onInk ? 'text-on-ink-dim' : ''}`}>
+            {num && <span className={onInk ? 'opacity-60' : 'text-muted-2'}>{num} / </span>}
+            <span className={onInk ? '' : 'text-ink'}>{label}</span>
           </div>
         )}
         {heading && (
