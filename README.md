@@ -7,7 +7,7 @@ A Next.js 15 (app router) site for **eryxinnovationslab.com**, with an embedded 
 - **Next 15** (app router, RSC) + **React 19**
 - **Sanity 4** — content lake + Studio embedded at `/studio`
 - **Portable Text** for rich text (`@portabletext/react`)
-- **Tailwind v4** with brand tokens as CSS variables
+- **Tailwind v4** with brand tokens as CSS variables — see [DESIGN.md](DESIGN.md)
 - **Lenis** smooth scroll
 - **Block-based pages** — Hero / ServicesGrid / WorkGrid / ProcessSteps / Stack / TrustedBy / Testimonial / PricingTable / CTA / RichText / Media / BlogList
 
